@@ -53,5 +53,40 @@ the acceptance evidence, not only the type-check result.
 - The test plugin contains no network request, API-key access, note writes, or
   vocabulary writes in Step 1.
 
-This record covers the Step 1 skeleton only. Later APIs must be checked again
-when they are introduced.
+This record covers the Step 1 skeleton and the Step 2 read-only selection
+capture. Later APIs must be checked again when they are introduced.
+
+## Step 2 selection APIs verified in the real runtime
+
+The production plugin reads the editor with these public methods and registers
+one `workspace.on("editor-menu", ...)` listener with `registerEvent`. It does not
+call a method that edits the selection or document.
+
+| Public API | How Step 2 uses it | Observed on Obsidian 1.15.1 |
+|---|---|---|
+| `Workspace.on("editor-menu", ...)` | read-only capture of the context-menu selection | Listener ran for the real workspace event in the isolated test vault |
+| `Editor.getSelection()` | exact raw selected text | Correct for forward and backward selections, including quotes and contractions |
+| `Editor.getCursor("anchor" / "head")` | determine direction and normalized range | Forward and backward selections produced the expected direction and line/column range |
+| `Editor.listSelections()` | reject more than one selection in the capture layer | Exposed one main selection; the pure capture layer rejects multiple selections |
+| `Editor.getValue()` | current, including unsaved, editor text for context | Extracted the expected multi-line paragraph without saving the note |
+| `Editor.posToOffset(...)` | source offsets for the selection | Offsets matched the real editor text and our computed token range |
+| `Workspace.trigger(...)` in the test harness only | invoke the registered menu event in the isolated test instance | The plugin's `editor-menu` callback stored the expected snapshot |
+
+The real test note was `test-vault/selection-smoke.md`. The live event checks
+covered:
+
+- `ubiquitous` in a two-line paragraph: nearest heading `Context`, correct
+  paragraph range, current sentence and next sentence.
+- Backward selection of `communicate`: original direction preserved, previous,
+  current and next sentences extracted correctly.
+- `"well-known"` with surrounding quotes: raw selection kept intact while the
+  word range excluded the quotes; normalized lookup form `well-known`.
+- `Don't`: apostrophe preserved in the word and normalized form.
+- A phrase, a full-sentence-like selection, and a collapsed selection: each
+  returned its explicit issue code and message.
+- In every case the editor text and selection were unchanged after capture.
+- The isolated debugging session observed no uncaught exceptions or error log
+  entries.
+
+Obsidian's `Editor.setSelection(...)` was used by the test harness only to set
+up those selection cases. It is not called by the plugin.

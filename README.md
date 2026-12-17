@@ -1,9 +1,16 @@
 # AI Vocabulary Collector
 
 An Obsidian community plugin under development. The current Phase 2 milestone
-is the Step 1 project skeleton: it contains only a minimal plugin entry point
-and an empty placeholder settings tab. It does not query AI models, read notes,
-modify notes, or write a vocabulary file yet.
+is Step 2: the plugin has a minimal entry point, a placeholder settings tab,
+and a read-only selection-context capture layer for one English word. It does
+not add a working query command yet, query AI models, modify notes, or write a
+vocabulary file.
+
+The selection layer recognizes one English word (including contractions and
+hyphenated words), removes only surrounding punctuation, and records the file
+identity, raw and word ranges, nearest heading, paragraph, and adjacent
+sentences. Phrase/sentence, empty, multiple, unsupported, missing-file, and
+selection-mismatch cases return explicit issue codes and Chinese messages.
 
 ## Development target
 
