@@ -9,7 +9,8 @@ modify notes, or write a vocabulary file yet.
 
 - Desktop Obsidian, with installed runtime compatibility checked against 1.15.1.
 - Plugin manifest baseline: `minAppVersion` 1.11.4; the SDK typings are 1.16.0
-  and are checked against the older installed runtime before use.
+  and are checked against the older installed runtime before use. See
+  [Obsidian runtime compatibility](docs/obsidian-compatibility.md).
 - Node.js and all development tools are project-local prerequisites; the
   installed system Node.js/npm are used only for development.
 
