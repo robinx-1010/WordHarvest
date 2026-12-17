@@ -6,7 +6,7 @@ export interface SecretStorageLike {
 }
 
 export function secretIdForProvider(provider: AiProviderId): string {
-  return `ai-vocab-${provider}-api-key`;
+  return `wordharvest-${provider}-api-key`;
 }
 
 export function maskSecret(secret: string | null): string {

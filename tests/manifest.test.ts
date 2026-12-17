@@ -18,7 +18,7 @@ const manifest = JSON.parse(
 ) as Manifest;
 const packageJson = JSON.parse(
   readFileSync(resolve(projectRoot, "package.json"), "utf8"),
-) as { version: string; private: boolean };
+) as { name: string; version: string; private: boolean };
 const versions = JSON.parse(
   readFileSync(resolve(projectRoot, "versions.json"), "utf8"),
 ) as Record<string, string>;
@@ -39,8 +39,9 @@ function compareVersions(left: string, right: string): number {
 
 describe("Obsidian plugin identity", () => {
   it("uses the approved plugin ID and desktop-only scope", () => {
-    expect(manifest.id).toBe("ai-vocabulary-collector");
-    expect(manifest.name).toBe("AI Vocabulary Collector");
+    expect(manifest.id).toBe("wordharvest");
+    expect(manifest.name).toBe("WordHarvest");
+    expect(packageJson.name).toBe("wordharvest");
     expect(manifest.isDesktopOnly).toBe(true);
   });
 

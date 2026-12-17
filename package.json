@@ -1,8 +1,8 @@
 {
-  "name": "ai-vocabulary-collector",
+  "name": "wordharvest",
   "version": "0.1.0",
   "private": true,
-  "description": "Obsidian plugin development workspace for AI Vocabulary Collector",
+  "description": "Obsidian plugin development workspace for WordHarvest",
   "license": "UNLICENSED",
   "main": "main.js",
   "type": "module",

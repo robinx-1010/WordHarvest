@@ -24,7 +24,7 @@ class BlockIdConfirmationModal extends Modal {
     });
     contentEl.createEl("pre", {
       text: this.paragraphText,
-      cls: "aiv-block-id-preview",
+      cls: "wordharvest-block-id-preview",
     });
 
     const insertionPreview = contentEl.createEl("p", {
@@ -35,7 +35,7 @@ class BlockIdConfirmationModal extends Modal {
     });
     contentEl.createEl("p", {
       text: "这个选择会被记住：以后普通段落默认沿用，可在插件设置中重置。",
-      cls: "aiv-block-id-note",
+      cls: "wordharvest-block-id-note",
     });
 
     new Setting(contentEl)

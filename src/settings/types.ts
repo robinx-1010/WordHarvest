@@ -15,7 +15,7 @@ export const DEFAULT_PLUGIN_SETTINGS: Readonly<PluginSettings> = {
   provider: "deepseek",
   model: "deepseek-flash",
   baseUrl: "",
-  vocabularyFolder: "AI Vocabulary",
+  vocabularyFolder: "WordHarvest",
   vocabularyFile: "Vocabulary.md",
   defaultLanguage: "zh-CN",
   autoSave: false,

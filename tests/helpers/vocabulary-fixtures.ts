@@ -150,6 +150,6 @@ export function sequentialRecordIds(): () => string {
   let value = 0;
   return () => {
     value += 1;
-    return `aiv-${value.toString(16).padStart(16, "0")}`;
+    return `wordharvest-${value.toString(16).padStart(16, "0")}`;
   };
 }

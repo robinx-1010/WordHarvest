@@ -27,11 +27,11 @@ The Step 1 skeleton imports and uses only this small public subset:
 
 | Public API | How Step 1 uses it | Observed on Obsidian 1.15.1 |
 |---|---|---|
-| `Plugin` | default export base class | Plugin object loaded by Obsidian from `ai-vocabulary-collector/main.js` |
+| `Plugin` | default export base class | Plugin object loaded by Obsidian from `wordharvest/main.js` |
 | `Plugin.addSettingTab` | registers the placeholder settings tab | `app.setting.pluginTabs` contains the tab with the expected ID and name |
 | `PluginSettingTab` | placeholder settings page; `display()` called by Obsidian | Heading and placeholder note rendered; tab reported as connected to the settings view |
 | `App` | passed to the settings-tab constructor | `plugin.app` was the live Obsidian app object |
-| `Notice` | shows the skeleton-loaded message | DOM notice contained `AI Vocabulary Collector 开发骨架已加载` after reload |
+| `Notice` | shows the plugin-loaded message | DOM notice contained `WordHarvest 已加载` after reload |
 | Obsidian DOM helpers `containerEl.empty()` / `createEl()` | render the placeholder page | Both executed and produced the expected `<h2>` and `<p>` in the real settings view |
 
 These base classes and methods were present before 1.15.1; the runtime check is
@@ -150,7 +150,7 @@ these public APIs in the isolated Obsidian 1.15.1 instance:
 | Public API | How Step 4 uses it | Observed on Obsidian 1.15.1 |
 |---|---|---|
 | `Vault.getAbstractFileByPath` and `TFile` / `TFolder` checks | distinguish missing path, file, and folder | Correctly detected the absent vocabulary folder before the first save and the created folder/file afterward |
-| `Vault.createFolder` | create `AI Vocabulary` only on the first valid save | Returned success; actual folder appeared only after the valid save, not after an invalid one |
+| `Vault.createFolder` | create `WordHarvest` only on the first valid save | Returned success; actual folder appeared only after the valid save, not after an invalid one |
 | `Vault.create` | create `Vocabulary.md` on the first valid save | Created the header plus first complete record; result reported `createdFile: true` |
 | `Vault.read` | inspect live file contents for verification | Returned complete Markdown, including hidden metadata and visible fields |
 | `Vault.process` | append with latest-content recheck | Duplicate left file bytes unchanged; distinct saves preserved the previous content as a prefix; concurrent calls lost no records |
@@ -159,7 +159,7 @@ Live Step 4 scenarios covered:
 
 - Before a valid save, the vocabulary folder and file did not exist. An invalid
   empty field returned `INVALID_INPUT` and still created neither.
-- First valid save created `AI Vocabulary/Vocabulary.md`, returned `entryNumber:
+- First valid save created `WordHarvest/Vocabulary.md`, returned `entryNumber:
   1`, and wrote a clickable `[[source-a#^vocab-11111111|ubiquitous]]` heading,
   all result fields, source context/heading/time, and hidden metadata.
 - Saving the same word/source/block again returned `duplicate` with the existing
@@ -309,3 +309,34 @@ record, and produced the exact heading
 Limit of verification: no live DeepSeek or third-party OpenAI-compatible API
 was called because Phase 2 did not use a real key. The compatibility layer was
 verified against the local HTTP fake, not those external services.
+
+## WordHarvest identity rename verification
+
+After the plugin was renamed, the manifest ID/name became `wordharvest` /
+`WordHarvest`, and the package, lockfile, UI text, settings, SecretStorage IDs,
+query view type, CSS prefixes, default folder/header, record ID prefix and
+hidden metadata marker were updated consistently. The project root directory
+name was intentionally kept unchanged.
+
+The isolated test Vault's plugin directory was renamed from the old ID to
+`test-vault/.obsidian/plugins/wordharvest/`, its `community-plugins.json` now
+lists `wordharvest`, and its old test-only settings/records were removed because
+this plugin was not released and used a new record marker. On a fresh launch of
+Obsidian 1.15.1:
+
+- `app.plugins.plugins["wordharvest"]` was the loaded plugin; the old ID was not
+  present. Its manifest reported `id: "wordharvest"`, `name: "WordHarvest"` and
+  the new author. The enabled list was `["wordharvest"]`.
+- Settings defaulted to `vocabularyFolder: "WordHarvest"`, with repository path
+  `WordHarvest/Vocabulary.md` and the Block ID preference unset.
+- A dummy key in `wordharvest-deepseek-api-key` was readable through the new
+  SecretStorage ID, the old ID contained no key, and clearing removed it.
+- A mock-provider spelling query opened the `wordharvest-query` view with
+  `wordharvest-*` CSS classes. Saving `resilient` created the new default
+  `WordHarvest/Vocabulary.md`, headed `# WordHarvest`, with one
+  `wordharvest-record:v1` hidden marker. Decoding that marker produced a
+  `wordharvest-<16 hex>` record ID. No pre-rename folder was created.
+
+The runtime-generated test vocabulary was removed again after verification.
+The automated suite still reports 12 test files and 181 passing tests, and the
+production build contains the new identity without the old plugin strings.

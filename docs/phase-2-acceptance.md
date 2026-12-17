@@ -11,6 +11,14 @@ providers were not called because no real API key was used; their request and
 response boundary is tested, and the full HTTP path was exercised against the
 project's local OpenAI-compatible mock. Phase 3 editing/deletion was not started.
 
+The plugin is now named **WordHarvest**, with Plugin ID `wordharvest` and package
+name `wordharvest`. Default storage is `WordHarvest/Vocabulary.md`; generated
+Markdown, hidden record IDs/metadata, query view identifiers, SecretStorage
+keys and CSS class prefixes all use the new name. The project folder path was
+kept unchanged as requested. Because the plugin had not been released or
+installed in a formal vault, the isolated test data was refreshed instead of
+adding a legacy identifier compatibility layer.
+
 ## Automated checks
 
 | Point | Test files | Tests | Result |

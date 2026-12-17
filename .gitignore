@@ -12,7 +12,7 @@ data.json
 
 # Isolated test runtime state
 test-vault/.obsidian/
-test-vault/AI Vocabulary/
+test-vault/WordHarvest/
 test-vault/anchors-runtime/
 test-vault/vocabulary-runtime/
 test-vault/e2e-runtime/

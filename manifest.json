@@ -1,9 +1,9 @@
 {
-  "id": "ai-vocabulary-collector",
-  "name": "AI Vocabulary Collector",
+  "id": "wordharvest",
+  "name": "WordHarvest",
   "version": "0.1.0",
   "minAppVersion": "1.11.4",
   "description": "Collect English words from your notes with AI explanations and safe Markdown vocabulary storage.",
-  "author": "AI Vocabulary Collector Contributors",
+  "author": "WordHarvest Contributors",
   "isDesktopOnly": true
 }

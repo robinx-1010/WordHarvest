@@ -11,19 +11,19 @@ import type {
   WordExplanation,
 } from "./types";
 
-export const DEFAULT_VOCABULARY_FOLDER = "AI Vocabulary";
+export const DEFAULT_VOCABULARY_FOLDER = "WordHarvest";
 export const DEFAULT_VOCABULARY_FILE = "Vocabulary.md";
 export const VOCABULARY_HEADER = [
-  "# AI Vocabulary",
+  "# WordHarvest",
   "",
-  "> 由 AI Vocabulary Collector 创建。每条记录可以用普通 Markdown 阅读；请保留隐藏注释，它们用于去重与后续管理。",
+  "> 由 WordHarvest 创建。每条记录可以用普通 Markdown 阅读；请保留隐藏注释，它们用于去重与后续管理。",
 ].join("\n");
 
 const RECORD_BLOCK =
-  /<!-- aiv-record:v1:([A-Za-z0-9+/=_-]+) -->\r?\n([\s\S]*?)<!-- \/aiv-record -->/g;
-const START_MARKER_COUNT = /<!-- aiv-record:v1:/g;
-const END_MARKER = "<!-- /aiv-record -->";
-const RECORD_ID_PATTERN = /^aiv-[0-9a-f]{16}$/;
+  /<!-- wordharvest-record:v1:([A-Za-z0-9+/=_-]+) -->\r?\n([\s\S]*?)<!-- \/wordharvest-record -->/g;
+const START_MARKER_COUNT = /<!-- wordharvest-record:v1:/g;
+const END_MARKER = "<!-- /wordharvest-record -->";
+const RECORD_ID_PATTERN = /^wordharvest-[0-9a-f]{16}$/;
 
 function failure(
   code: VocabularyIssue["code"],
@@ -67,7 +67,7 @@ function decodeMetadataToken(token: string): string | null {
 export function randomVocabularyRecordId(): string {
   const bytes = new Uint8Array(8);
   globalThis.crypto.getRandomValues(bytes);
-  return `aiv-${Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+  return `wordharvest-${Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 }
 
 /**
@@ -451,7 +451,7 @@ export function renderVocabularyEntry(
     ? escapeMarkdownInline(record.sourceHeading)
     : "（未找到标题）";
   const lines = [
-    `<!-- aiv-record:v1:${metadataToken} -->`,
+    `<!-- wordharvest-record:v1:${metadataToken} -->`,
     `#### ${entryNumber}. ${record.anchor.link}`,
     "",
     `- 词性（Part of Speech）：${escapeMarkdownInline(explanation.partOfSpeech)}`,
@@ -468,7 +468,7 @@ export function renderVocabularyEntry(
   if (!record.anchor.exact) {
     lines.push("- 定位提示：此来源链接为非精确降级链接，无法保证定位到原段落。");
   }
-  lines.push("<!-- /aiv-record -->");
+  lines.push("<!-- /wordharvest-record -->");
   return lines.join("\n");
 }
 

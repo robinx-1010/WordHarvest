@@ -355,7 +355,7 @@ export class QueryController {
       try {
         listener();
       } catch (error) {
-        console.error("AI Vocabulary Collector: query view listener failed", error);
+        console.error("WordHarvest: query view listener failed", error);
       }
     }
   }

@@ -1,4 +1,4 @@
-# AI Vocabulary Collector
+# WordHarvest
 
 An Obsidian desktop plugin. **Phase 2 is complete**: select one English word
 while editing, right-click **AI 查词**, read a structured explanation in the
@@ -40,7 +40,7 @@ milestone.
 - **Auto Save** — off by default. When explicitly enabled, only a successful,
   validated result is handed to the same preparation and save path. Failures
   and non-exact link outcomes follow their normal warnings/errors.
-- **Markdown storage** — default `AI Vocabulary/Vocabulary.md`. The folder and
+- **Markdown storage** — default `WordHarvest/Vocabulary.md`. The folder and
   file are created only on the first valid save. Existing user Markdown is
   preserved byte-for-byte. Duplicate normalized English + source file + paragraph
   locator returns `duplicate`. Saves are serialized, use an atomic latest-content
@@ -69,13 +69,13 @@ root in PowerShell.
    **Open folder as a vault** and select
    `<project-root>/test-vault`.
    The plugin build is already in this vault's
-   `.obsidian/plugins/ai-vocabulary-collector/`. If Community plugins is not
-   enabled, enable it and confirm **AI Vocabulary Collector** is enabled. For a
+   `.obsidian/plugins/wordharvest/`. If Community plugins is not
+   enabled, enable it and confirm **WordHarvest** is enabled. For a
    different vault, copy `main.js`, `manifest.json` and `styles.css` into
-   `<that-vault>/.obsidian/plugins/ai-vocabulary-collector/`, then enable it.
+   `<that-vault>/.obsidian/plugins/wordharvest/`, then enable it.
 
 3. **Point the plugin at the local fake.** Open Obsidian settings →
-   Community plugins → **AI Vocabulary Collector**, then set:
+   Community plugins → **WordHarvest**, then set:
 
    | Setting | Value |
    |---|---|
@@ -141,7 +141,7 @@ the loopback-only fake service used for manual and end-to-end verification.
 
 ## Storage and settings details
 
-Default vocabulary destination is `AI Vocabulary/Vocabulary.md`; both are
+Default vocabulary destination is `WordHarvest/Vocabulary.md`; both are
 configurable. Folder/file changes apply to the next save. Invalid paths,
 absolute paths, `..`, non-Markdown filenames, invalid Model, or a non-empty
 Base URL that is not HTTPS/loopback HTTP are rejected before saving settings.

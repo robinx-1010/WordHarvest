@@ -20,9 +20,11 @@ class MemorySecrets implements SecretStorageLike {
 
 describe("API key SecretStorage handling", () => {
   it("uses valid, separate secret IDs per provider", () => {
-    expect(secretIdForProvider("deepseek")).toBe("ai-vocab-deepseek-api-key");
+    expect(secretIdForProvider("deepseek")).toBe(
+      "wordharvest-deepseek-api-key",
+    );
     expect(secretIdForProvider("openai-compatible")).toBe(
-      "ai-vocab-openai-compatible-api-key",
+      "wordharvest-openai-compatible-api-key",
     );
     for (const id of [
       secretIdForProvider("deepseek"),

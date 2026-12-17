@@ -27,7 +27,7 @@ import type {
   SourceLinkResult,
 } from "./types";
 
-const DEFAULT_VOCABULARY_PATH = "AI Vocabulary/Vocabulary.md";
+const DEFAULT_VOCABULARY_PATH = "WordHarvest/Vocabulary.md";
 const CACHE_TIMEOUT_MS = 2_500;
 const CACHE_POLL_MS = 50;
 
@@ -158,7 +158,7 @@ export class SourceLinkService {
         await this.preference.set(choice);
       } catch (error) {
         console.error(
-          "AI Vocabulary Collector: failed to save Block ID preference",
+          "WordHarvest: failed to save Block ID preference",
           error,
         );
         return failure(
@@ -344,11 +344,11 @@ export class SourceLinkService {
               },
             ],
           },
-          "ai-vocabulary-collector",
+          "wordharvest",
         );
       } catch (error) {
         console.error(
-          "AI Vocabulary Collector: failed to add Block ID in editor",
+          "WordHarvest: failed to add Block ID in editor",
           error,
         );
         return failure(
@@ -388,7 +388,7 @@ export class SourceLinkService {
         await access.view?.save();
       } catch (error) {
         console.error(
-          "AI Vocabulary Collector: failed to sync or save the source after adding a Block ID",
+          "WordHarvest: failed to sync or save the source after adding a Block ID",
           error,
         );
         return failure(
@@ -482,7 +482,7 @@ export class SourceLinkService {
       });
     } catch (error) {
       console.error(
-        "AI Vocabulary Collector: failed to add Block ID to vault file",
+        "WordHarvest: failed to add Block ID to vault file",
         error,
       );
       return failure(

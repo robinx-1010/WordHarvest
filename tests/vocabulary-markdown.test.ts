@@ -20,7 +20,7 @@ const fixedNow = () => new Date("2026-12-17T22:50:00.000Z");
 
 function buildDraft(input = makeSaveInput({ queriedAt: "2026-12-17T22:50:00+08:00" })) {
   const result = buildVocabularyRecordDraft(input, {
-    createRecordId: () => "aiv-0000000000000001",
+    createRecordId: () => "wordharvest-0000000000000001",
     now: fixedNow,
   });
   if (!result.ok) {
@@ -51,7 +51,7 @@ describe("vocabulary record construction", () => {
     expect(draft.explanation.chineseMeaning).toBe("无处不在的；普遍存在的");
     expect(draft.record).toMatchObject({
       schemaVersion: 1,
-      recordId: "aiv-0000000000000001",
+      recordId: "wordharvest-0000000000000001",
       word: "ubiquitous",
       normalizedWord: "ubiquitous",
       sourcePath: "articles/demo.md",
@@ -257,8 +257,8 @@ describe("Markdown rendering and safe metadata", () => {
       }),
     );
     const entry = renderVocabularyEntry(draft.record, draft.explanation, 1);
-    expect(entry.startsWith("<!-- aiv-record:v1:")).toBe(true);
-    expect(entry.endsWith("<!-- /aiv-record -->")).toBe(true);
+    expect(entry.startsWith("<!-- wordharvest-record:v1:")).toBe(true);
+    expect(entry.endsWith("<!-- /wordharvest-record -->")).toBe(true);
     expect(entry).not.toContain("<script>");
     expect(entry).toContain("&lt;script&gt;");
     expect(parseVocabularyMarkdown(entry).issues).toEqual([]);
@@ -290,7 +290,7 @@ describe("Markdown rendering and safe metadata", () => {
   it("uses comment-safe metadata tokens and still reads legacy URL-safe tokens", () => {
     const draft = buildDraft();
     const entry = renderVocabularyEntry(draft.record, draft.explanation, 1);
-    const token = /^<!-- aiv-record:v1:([^ ]+) -->/u.exec(entry)?.[1];
+    const token = /^<!-- wordharvest-record:v1:([^ ]+) -->/u.exec(entry)?.[1];
     expect(token).toBeTruthy();
     expect(token).not.toContain("-");
     expect(token).not.toContain("_");
@@ -322,7 +322,7 @@ describe("append planning and deduplication", () => {
   it("builds a new file with a header and first clickable record", () => {
     const plan = expectAppend(planVocabularyAppend("", buildDraft()));
     expect(plan.entryNumber).toBe(1);
-    expect(plan.content.startsWith("# AI Vocabulary\n\n")).toBe(true);
+    expect(plan.content.startsWith("# WordHarvest\n\n")).toBe(true);
     expect(plan.content).toContain("#### 1. [[demo#^vocab-aaaaaaaa|ubiquitous]]");
     const parsed = parseVocabularyMarkdown(plan.content);
     expect(parsed.issues).toEqual([]);
@@ -333,8 +333,8 @@ describe("append planning and deduplication", () => {
     const existing = "# My own notes\n\nKeep **this exactly**.";
     const plan = expectAppend(planVocabularyAppend(existing, buildDraft()));
     expect(plan.content.startsWith(existing)).toBe(true);
-    expect(plan.content.slice(existing.length)).toMatch(/^\n\n<!-- aiv-record:v1:/u);
-    expect(plan.content).not.toContain("# AI Vocabulary\n");
+    expect(plan.content.slice(existing.length)).toMatch(/^\n\n<!-- wordharvest-record:v1:/u);
+    expect(plan.content).not.toContain("# WordHarvest\n");
     expect(plan.entryNumber).toBe(1);
     expect(parseVocabularyMarkdown(plan.content).records).toHaveLength(1);
 
@@ -344,7 +344,7 @@ describe("append planning and deduplication", () => {
     );
     expect(secondPlan.content.startsWith(existingWithBlankLine)).toBe(true);
     expect(secondPlan.content.slice(existingWithBlankLine.length)).toMatch(
-      /^<!-- aiv-record:v1:/u,
+      /^<!-- wordharvest-record:v1:/u,
     );
   });
 
@@ -369,7 +369,7 @@ describe("append planning and deduplication", () => {
     const duplicate = planVocabularyAppend(firstPlan.content, duplicateDraft.value);
     expect(duplicate.kind).toBe("duplicate");
     if (duplicate.kind === "duplicate") {
-      expect(duplicate.existingRecordId).toBe("aiv-0000000000000001");
+      expect(duplicate.existingRecordId).toBe("wordharvest-0000000000000001");
       expect(duplicate.existingRecords).toBe(1);
     }
 
@@ -434,9 +434,9 @@ describe("append planning and deduplication", () => {
   it("refuses to modify malformed plugin metadata or unmatched markers", () => {
     const draft = buildDraft();
     const malformed = [
-      "<!-- aiv-record:v1:not-valid-json -->\n#### broken\n<!-- /aiv-record -->",
-      "User text\n<!-- aiv-record:v1:abc -->\nno closing marker",
-      "<!-- aiv-record:v1:eyJzY2hlbWFWZXJzaW9uIjoxfQ -->\n#### bad shape\n<!-- /aiv-record -->",
+      "<!-- wordharvest-record:v1:not-valid-json -->\n#### broken\n<!-- /wordharvest-record -->",
+      "User text\n<!-- wordharvest-record:v1:abc -->\nno closing marker",
+      "<!-- wordharvest-record:v1:eyJzY2hlbWFWZXJzaW9uIjoxfQ -->\n#### bad shape\n<!-- /wordharvest-record -->",
     ];
     for (const content of malformed) {
       const parsed = parseVocabularyMarkdown(content);

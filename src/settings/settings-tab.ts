@@ -28,7 +28,7 @@ export interface SettingsController {
   resetBlockIdPreference(): Promise<void>;
 }
 
-export class AIVocabularyCollectorSettingTab extends PluginSettingTab {
+export class WordHarvestSettingTab extends PluginSettingTab {
   private draft: PluginSettings | null = null;
 
   constructor(
@@ -52,10 +52,10 @@ export class AIVocabularyCollectorSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
 
-    containerEl.createEl("h2", { text: "AI Vocabulary Collector" });
+    containerEl.createEl("h2", { text: "WordHarvest" });
     containerEl.createEl("p", {
       text: "这里配置 AI 模型和生词库位置。AI 查词结果和保存操作将在查询面板中使用这些设置。",
-      cls: "aiv-skeleton-note",
+      cls: "wordharvest-skeleton-note",
     });
 
     this.renderModelSettings(containerEl, draft);
@@ -163,7 +163,7 @@ export class AIVocabularyCollectorSettingTab extends PluginSettingTab {
     containerEl.createEl("h3", { text: "生词库" });
     new Setting(containerEl)
       .setName("Vocabulary Folder")
-      .setDesc("Vault 内的相对文件夹，默认 AI Vocabulary。第一次有效保存时才会创建。")
+      .setDesc("Vault 内的相对文件夹，默认 WordHarvest。第一次有效保存时才会创建。")
       .addText((text) => {
         text.setValue(draft.vocabularyFolder).onChange((value) => {
           draft.vocabularyFolder = value;
@@ -229,7 +229,7 @@ export class AIVocabularyCollectorSettingTab extends PluginSettingTab {
               this.display();
             } catch (error) {
               console.error(
-                "AI Vocabulary Collector: failed to reset Block ID preference",
+                "WordHarvest: failed to reset Block ID preference",
                 error,
               );
               new Notice("重置失败，无法保存插件状态。");

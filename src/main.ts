@@ -23,7 +23,7 @@ import {
 } from "./query";
 import { ApiKeyStore } from "./settings/secrets";
 import {
-  AIVocabularyCollectorSettingTab,
+  WordHarvestSettingTab,
   type ApiKeyStatus,
 } from "./settings/settings-tab";
 import { PluginSettingsStore } from "./settings/store";
@@ -42,7 +42,7 @@ import type {
   VocabularySaveResult,
 } from "./vocabulary/types";
 
-export default class AIVocabularyCollectorPlugin extends Plugin {
+export default class WordHarvestPlugin extends Plugin {
   private latestSelectionCapture: SelectionCaptureResult | null = null;
   private settingsStore!: PluginSettingsStore;
   private apiKeyStore!: ApiKeyStore;
@@ -60,7 +60,7 @@ export default class AIVocabularyCollectorPlugin extends Plugin {
       await this.settingsStore.load();
     } catch (error) {
       console.error(
-        "AI Vocabulary Collector: failed to load plugin settings",
+        "WordHarvest: failed to load plugin settings",
         error,
       );
       new Notice("无法读取插件设置，暂按默认设置处理。");
@@ -109,8 +109,8 @@ export default class AIVocabularyCollectorPlugin extends Plugin {
         });
       }),
     );
-    this.addSettingTab(new AIVocabularyCollectorSettingTab(this.app, this));
-    new Notice("AI Vocabulary Collector 开发骨架已加载");
+    this.addSettingTab(new WordHarvestSettingTab(this.app, this));
+    new Notice("WordHarvest 已加载");
   }
 
   override onunload(): void {
@@ -213,7 +213,7 @@ export default class AIVocabularyCollectorPlugin extends Plugin {
     if (!apiKey) {
       return aiFailure(
         "MISSING_API_KEY",
-        "尚未配置 API Key。请打开 设置 → 第三方插件 → AI Vocabulary Collector 填写。",
+        "尚未配置 API Key。请打开 设置 → 第三方插件 → WordHarvest 填写。",
       );
     }
     return {

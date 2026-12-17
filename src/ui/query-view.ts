@@ -4,7 +4,7 @@ import type {
   QueryViewState,
 } from "../query/query-controller";
 
-export const QUERY_VIEW_TYPE = "ai-vocabulary-query";
+export const QUERY_VIEW_TYPE = "wordharvest-query";
 
 export class VocabularyQueryView extends ItemView {
   private unsubscribe: (() => void) | null = null;
@@ -44,7 +44,7 @@ export class VocabularyQueryView extends ItemView {
     const state = this.controller.state;
     const root = this.contentEl;
     root.empty();
-    root.addClass("aiv-query-view");
+    root.addClass("wordharvest-query-view");
     root.createEl("h2", { text: "AI 查词" });
 
     if (state.status === "idle") {
@@ -52,7 +52,7 @@ export class VocabularyQueryView extends ItemView {
         text:
           state.saveMessage ??
           "在编辑器中选中一个英文单词，右键选择「AI 查词」。",
-        cls: "aiv-placeholder",
+        cls: "wordharvest-placeholder",
       });
       return;
     }
@@ -63,10 +63,10 @@ export class VocabularyQueryView extends ItemView {
 
     if (state.status === "loading") {
       const loading = root.createDiv({
-        cls: "aiv-query-loading",
+        cls: "wordharvest-query-loading",
         attr: { role: "status", "aria-busy": "true" },
       });
-      loading.createSpan({ cls: "aiv-spinner", attr: { "aria-hidden": "true" } });
+      loading.createSpan({ cls: "wordharvest-spinner", attr: { "aria-hidden": "true" } });
       loading.createSpan({ text: "正在查询，请稍候…" });
       this.renderActions(root, state);
       return;
@@ -74,7 +74,7 @@ export class VocabularyQueryView extends ItemView {
 
     if (state.status === "error") {
       root.createDiv({
-        cls: "aiv-error",
+        cls: "wordharvest-error",
         text: state.error?.message ?? "查询失败，请稍后重试。",
         attr: { role: "alert" },
       });
@@ -97,20 +97,20 @@ export class VocabularyQueryView extends ItemView {
     if (!snapshot) {
       return;
     }
-    const card = root.createDiv({ cls: "aiv-selection-card" });
-    card.createDiv({ cls: "aiv-selection-label", text: "所选单词" });
-    card.createEl("h3", { cls: "aiv-selected-word", text: snapshot.word.text });
-    const meta = card.createDiv({ cls: "aiv-source-meta" });
+    const card = root.createDiv({ cls: "wordharvest-selection-card" });
+    card.createDiv({ cls: "wordharvest-selection-label", text: "所选单词" });
+    card.createEl("h3", { cls: "wordharvest-selected-word", text: snapshot.word.text });
+    const meta = card.createDiv({ cls: "wordharvest-source-meta" });
     meta.createSpan({ text: snapshot.file.path });
     if (snapshot.heading) {
-      meta.createSpan({ cls: "aiv-meta-separator", text: " · " });
+      meta.createSpan({ cls: "wordharvest-meta-separator", text: " · " });
       meta.createSpan({ text: snapshot.heading.text });
     }
     const context =
       snapshot.sentences?.current ||
       snapshot.paragraph?.text ||
       snapshot.rawSelection;
-    const quote = card.createEl("blockquote", { cls: "aiv-context" });
+    const quote = card.createEl("blockquote", { cls: "wordharvest-context" });
     quote.setText(context);
   }
 
@@ -120,11 +120,11 @@ export class VocabularyQueryView extends ItemView {
     }
     const analysis = state.analysis;
     const explanation = analysis.explanation;
-    const result = root.createDiv({ cls: "aiv-result" });
-    const top = result.createDiv({ cls: "aiv-result-topline" });
+    const result = root.createDiv({ cls: "wordharvest-result" });
+    const top = result.createDiv({ cls: "wordharvest-result-topline" });
     top.createEl("h3", { text: explanation.english });
     top.createSpan({
-      cls: "aiv-provider-badge",
+      cls: "wordharvest-provider-badge",
       text: analysis.isMock
         ? "模拟数据（未调用真实模型）"
         : `${analysis.provider} · ${analysis.model}`,
@@ -146,7 +146,7 @@ export class VocabularyQueryView extends ItemView {
     label: string,
     value: string,
   ): void {
-    const field = container.createDiv({ cls: "aiv-result-field" });
+    const field = container.createDiv({ cls: "wordharvest-result-field" });
     field.createEl("h4", { text: label });
     field.createEl("p", { text: value });
   }
@@ -157,12 +157,12 @@ export class VocabularyQueryView extends ItemView {
     }
     const cls =
       state.saveStatus === "error"
-        ? "aiv-error aiv-save-status"
+        ? "wordharvest-error wordharvest-save-status"
         : state.saveStatus === "saved"
-          ? "aiv-save-status is-saved"
+          ? "wordharvest-save-status is-saved"
           : state.saveStatus === "duplicate"
-            ? "aiv-save-status is-duplicate"
-            : "aiv-save-status";
+            ? "wordharvest-save-status is-duplicate"
+            : "wordharvest-save-status";
     root.createDiv({
       cls,
       text: state.saveMessage,
@@ -173,7 +173,7 @@ export class VocabularyQueryView extends ItemView {
     });
     if (state.saveWarning) {
       root.createDiv({
-        cls: "aiv-warning",
+        cls: "wordharvest-warning",
         text: state.saveWarning,
         attr: { role: "note" },
       });
@@ -181,10 +181,10 @@ export class VocabularyQueryView extends ItemView {
   }
 
   private renderActions(root: HTMLElement, state: QueryViewState): void {
-    const actions = root.createDiv({ cls: "aiv-query-actions" });
+    const actions = root.createDiv({ cls: "wordharvest-query-actions" });
     const save = actions.createEl("button", {
       text: state.saveStatus === "saving" ? "Saving…" : "Save",
-      cls: "mod-cta aiv-save-button",
+      cls: "mod-cta wordharvest-save-button",
     });
     save.disabled =
       state.status !== "success" ||
@@ -197,7 +197,7 @@ export class VocabularyQueryView extends ItemView {
 
     const cancel = actions.createEl("button", {
       text: "Cancel",
-      cls: "aiv-cancel-button",
+      cls: "wordharvest-cancel-button",
     });
     cancel.disabled = state.saveStatus === "saving";
     cancel.addEventListener("click", () => {

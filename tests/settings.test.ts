@@ -146,7 +146,7 @@ describe("settings validation boundaries", () => {
       provider: "deepseek",
       model: "custom-model",
       baseUrl: "",
-      vocabularyFolder: "AI Vocabulary",
+      vocabularyFolder: "WordHarvest",
       vocabularyFile: "MyWords.md",
       defaultLanguage: "zh-CN",
       autoSave: false,

@@ -106,9 +106,9 @@ function makeRepository(port: MemoryVaultPort) {
 describe("vocabulary path validation", () => {
   it("uses the approved defaults and normalizes valid relative folders", () => {
     expect(resolveVocabularyPath()).toEqual({
-      folder: "AI Vocabulary",
+      folder: "WordHarvest",
       fileName: "Vocabulary.md",
-      path: "AI Vocabulary/Vocabulary.md",
+      path: "WordHarvest/Vocabulary.md",
     });
     expect(resolveVocabularyPath(" Notes\\Vocabulary ", "Words.md")).toEqual({
       folder: "Notes/Vocabulary",
@@ -122,10 +122,10 @@ describe("vocabulary path validation", () => {
     ["/absolute", "Vocabulary.md"],
     ["C:" + "\\absolute", "Vocabulary.md"],
     ["", "Vocabulary.md"],
-    ["AI Vocabulary", "../Vocabulary.md"],
-    ["AI Vocabulary", "nested/Vocabulary.md"],
-    ["AI Vocabulary", "Vocabulary.txt"],
-    ["AI Vocabulary", ".."],
+    ["WordHarvest", "../Vocabulary.md"],
+    ["WordHarvest", "nested/Vocabulary.md"],
+    ["WordHarvest", "Vocabulary.txt"],
+    ["WordHarvest", ".."],
   ])("rejects invalid folder/file pair %j / %j", (folder, fileName) => {
     expect(() => resolveVocabularyPath(folder, fileName)).toThrow();
   });
@@ -153,15 +153,15 @@ describe("VocabularyRepository save lifecycle", () => {
         entryNumber: 1,
         exact: true,
         warning: null,
-        vocabularyPath: "AI Vocabulary/Vocabulary.md",
+        vocabularyPath: "WordHarvest/Vocabulary.md",
       });
     } else {
       throw new Error("Expected a saved result");
     }
-    expect(port.folders.has("AI Vocabulary")).toBe(true);
-    const content = port.files.get("AI Vocabulary/Vocabulary.md");
-    expect(content?.startsWith("# AI Vocabulary\n\n> ")).toBe(true);
-    expect(content).toContain("<!-- aiv-record:v1:");
+    expect(port.folders.has("WordHarvest")).toBe(true);
+    const content = port.files.get("WordHarvest/Vocabulary.md");
+    expect(content?.startsWith("# WordHarvest\n\n> ")).toBe(true);
+    expect(content).toContain("<!-- wordharvest-record:v1:");
     expect(parseVocabularyMarkdown(content ?? "").records).toHaveLength(1);
   });
 
@@ -177,7 +177,7 @@ describe("VocabularyRepository save lifecycle", () => {
     if (duplicate.ok) {
       expect(duplicate.value.status).toBe("duplicate");
       if (duplicate.value.status === "duplicate") {
-        expect(duplicate.value.existingRecordId).toBe("aiv-0000000000000001");
+        expect(duplicate.value.existingRecordId).toBe("wordharvest-0000000000000001");
       }
     }
     expect(port.files.get(repo.vocabularyPath)).toBe(afterFirst);
@@ -209,9 +209,9 @@ describe("VocabularyRepository save lifecycle", () => {
 
   it("preserves pre-existing user content byte-for-byte", async () => {
     const port = new MemoryVaultPort();
-    port.folders.add("AI Vocabulary");
+    port.folders.add("WordHarvest");
     const existing = "# My own vocabulary thoughts\n\nDo not touch this **exact** text.";
-    port.files.set("AI Vocabulary/Vocabulary.md", existing);
+    port.files.set("WordHarvest/Vocabulary.md", existing);
     const repo = makeRepository(port);
     const result = await repo.save(makeSaveInput());
     expect(result.ok).toBe(true);
@@ -222,20 +222,20 @@ describe("VocabularyRepository save lifecycle", () => {
         entryNumber: 1,
       });
     }
-    const after = port.files.get("AI Vocabulary/Vocabulary.md") ?? "";
+    const after = port.files.get("WordHarvest/Vocabulary.md") ?? "";
     expect(after.startsWith(existing)).toBe(true);
-    expect(after.slice(existing.length)).toMatch(/^\n\n<!-- aiv-record:v1:/u);
+    expect(after.slice(existing.length)).toMatch(/^\n\n<!-- wordharvest-record:v1:/u);
     expect(parseVocabularyMarkdown(after).records).toHaveLength(1);
   });
 
   it("refuses malformed metadata without changing a single byte", async () => {
     const port = new MemoryVaultPort();
-    port.folders.add("AI Vocabulary");
-    const broken = "User content\n<!-- aiv-record:v1:broken -->\nmissing end";
-    port.files.set("AI Vocabulary/Vocabulary.md", broken);
+    port.folders.add("WordHarvest");
+    const broken = "User content\n<!-- wordharvest-record:v1:broken -->\nmissing end";
+    port.files.set("WordHarvest/Vocabulary.md", broken);
     const result = await makeRepository(port).save(makeSaveInput());
     expect(!result.ok && result.error.code).toBe("CORRUPT_VOCABULARY_METADATA");
-    expect(port.files.get("AI Vocabulary/Vocabulary.md")).toBe(broken);
+    expect(port.files.get("WordHarvest/Vocabulary.md")).toBe(broken);
   });
 
   it("refuses a folder occupying the target file path and a file occupying the folder path", async () => {
@@ -247,7 +247,7 @@ describe("VocabularyRepository save lifecycle", () => {
     expect(port.files.size).toBe(0);
 
     const otherPort = new MemoryVaultPort();
-    otherPort.files.set("AI Vocabulary", "I am a file, not a folder.");
+    otherPort.files.set("WordHarvest", "I am a file, not a folder.");
     const otherRepo = makeRepository(otherPort);
     const folderIsFile = await otherRepo.save(makeSaveInput());
     expect(!folderIsFile.ok && folderIsFile.error.code).toBe("TARGET_NOT_A_FILE");

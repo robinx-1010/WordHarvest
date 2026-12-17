@@ -1,8 +1,8 @@
-.aiv-skeleton-note {
+.wordharvest-skeleton-note {
   color: var(--text-muted);
 }
 
-.aiv-block-id-preview {
+.wordharvest-block-id-preview {
   margin: var(--size-4-3) 0;
   padding: var(--size-4-3);
   max-height: 18em;
@@ -16,30 +16,30 @@
   user-select: text;
 }
 
-.aiv-block-id-note {
+.wordharvest-block-id-note {
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
 }
 
-.aiv-query-view {
+.wordharvest-query-view {
   padding: var(--size-4-4);
 }
 
-.aiv-query-view h2 {
+.wordharvest-query-view h2 {
   margin-block: 0 var(--size-4-4);
 }
 
-.aiv-query-view h3 {
+.wordharvest-query-view h3 {
   margin-block: 0 var(--size-4-2);
 }
 
-.aiv-placeholder {
+.wordharvest-placeholder {
   color: var(--text-muted);
   line-height: var(--line-height-normal);
 }
 
-.aiv-selection-card,
-.aiv-result {
+.wordharvest-selection-card,
+.wordharvest-result {
   margin-block: var(--size-4-3);
   padding: var(--size-4-3);
   background: var(--background-secondary);
@@ -47,25 +47,25 @@
   border-radius: var(--radius-m);
 }
 
-.aiv-selection-label {
+.wordharvest-selection-label {
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
   margin-block-end: var(--size-2-1);
 }
 
-.aiv-selected-word {
+.wordharvest-selected-word {
   margin: 0;
   color: var(--text-accent);
 }
 
-.aiv-source-meta {
+.wordharvest-source-meta {
   margin-block-start: var(--size-4-1);
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
   overflow-wrap: anywhere;
 }
 
-.aiv-context {
+.wordharvest-context {
   margin: var(--size-4-3) 0 0;
   padding-inline-start: var(--size-4-3);
   border-inline-start: 2px solid var(--interactive-accent);
@@ -75,7 +75,7 @@
   overflow-wrap: anywhere;
 }
 
-.aiv-query-loading {
+.wordharvest-query-loading {
   display: flex;
   align-items: center;
   gap: var(--size-4-2);
@@ -83,22 +83,22 @@
   color: var(--text-muted);
 }
 
-.aiv-spinner {
+.wordharvest-spinner {
   width: 1em;
   height: 1em;
   border: 2px solid var(--background-modifier-border);
   border-top-color: var(--interactive-accent);
   border-radius: 50%;
-  animation: aiv-spin 0.9s linear infinite;
+  animation: wordharvest-spin 0.9s linear infinite;
 }
 
-@keyframes aiv-spin {
+@keyframes wordharvest-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-.aiv-result-topline {
+.wordharvest-result-topline {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -107,7 +107,7 @@
   margin-block-end: var(--size-4-3);
 }
 
-.aiv-provider-badge {
+.wordharvest-provider-badge {
   padding: 2px var(--size-4-2);
   color: var(--text-muted);
   background: var(--background-primary);
@@ -116,16 +116,16 @@
   font-size: var(--font-ui-smaller);
 }
 
-.aiv-provider-badge.is-mock {
+.wordharvest-provider-badge.is-mock {
   color: var(--text-warning);
   border-color: var(--text-warning);
 }
 
-.aiv-result-field {
+.wordharvest-result-field {
   margin-block: var(--size-4-3);
 }
 
-.aiv-result-field h4 {
+.wordharvest-result-field h4 {
   margin: 0 0 var(--size-2-1);
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
@@ -134,7 +134,7 @@
   text-transform: uppercase;
 }
 
-.aiv-result-field p {
+.wordharvest-result-field p {
   margin: 0;
   color: var(--text-normal);
   line-height: var(--line-height-normal);
@@ -142,19 +142,19 @@
   overflow-wrap: anywhere;
 }
 
-.aiv-query-actions {
+.wordharvest-query-actions {
   display: flex;
   gap: var(--size-4-2);
   margin-block-start: var(--size-4-4);
 }
 
-.aiv-query-actions button {
+.wordharvest-query-actions button {
   flex: 1;
 }
 
-.aiv-error,
-.aiv-warning,
-.aiv-save-status {
+.wordharvest-error,
+.wordharvest-warning,
+.wordharvest-save-status {
   margin-block: var(--size-4-3);
   padding: var(--size-4-2) var(--size-4-3);
   border-radius: var(--radius-s);
@@ -162,25 +162,25 @@
   overflow-wrap: anywhere;
 }
 
-.aiv-error {
+.wordharvest-error {
   color: var(--text-error);
   background: rgba(var(--color-red-rgb), 0.1);
   border: 1px solid rgba(var(--color-red-rgb), 0.35);
 }
 
-.aiv-warning {
+.wordharvest-warning {
   color: var(--text-warning);
   background: rgba(var(--color-yellow-rgb), 0.1);
   border: 1px solid rgba(var(--color-yellow-rgb), 0.35);
 }
 
-.aiv-save-status {
+.wordharvest-save-status {
   color: var(--text-muted);
   background: var(--background-secondary);
   border: 1px solid var(--background-modifier-border);
 }
 
-.aiv-save-status.is-saved {
+.wordharvest-save-status.is-saved {
   color: var(--text-success);
   border-color: rgba(var(--color-green-rgb), 0.35);
 }

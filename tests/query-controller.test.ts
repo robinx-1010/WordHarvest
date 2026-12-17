@@ -64,13 +64,13 @@ function savedResult(input: VocabularySaveInput): VocabularySaveResult {
     ok: true,
     value: {
       status: "saved",
-      recordId: "aiv-1111111111111111",
+      recordId: "wordharvest-1111111111111111",
       dedupeKey: JSON.stringify([
         input.snapshot.word.normalized,
         input.snapshot.file.path,
         "block:vocab-aaaaaaaa",
       ]),
-      vocabularyPath: "AI Vocabulary/Vocabulary.md",
+      vocabularyPath: "WordHarvest/Vocabulary.md",
       createdFolder: false,
       createdFile: false,
       entryNumber: 1,
@@ -451,8 +451,8 @@ describe("query Save behavior", () => {
         ok: true,
         value: {
           status: "duplicate",
-          existingRecordId: "aiv-existing",
-          vocabularyPath: "AI Vocabulary/Vocabulary.md",
+          existingRecordId: "wordharvest-existing",
+          vocabularyPath: "WordHarvest/Vocabulary.md",
           dedupeKey: "key",
           message: "duplicate",
         },

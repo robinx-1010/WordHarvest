@@ -1,4 +1,4 @@
-# AI Vocabulary Collector — isolated test vault
+# WordHarvest — isolated test vault
 
 This folder is only for development and verification of the plugin.
 It is not part of the user's real vault and contains no personal notes.
