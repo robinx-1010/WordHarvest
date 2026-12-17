@@ -3,7 +3,7 @@
   "name": "AI Vocabulary Collector",
   "version": "0.1.0",
   "minAppVersion": "1.11.4",
-  "description": "Development skeleton for an English vocabulary collector for Obsidian.",
+  "description": "Collect English words from your notes with AI explanations and safe Markdown vocabulary storage.",
   "author": "AI Vocabulary Collector Contributors",
   "isDesktopOnly": true
 }

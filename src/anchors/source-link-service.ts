@@ -20,7 +20,7 @@ import {
   type ParagraphAnchorAnalysis,
 } from "./block-id";
 import { confirmBlockIdAddition } from "./confirmation-modal";
-import type { BlockIdPreferenceStore } from "./preference";
+import type { BlockIdPreferenceAccess } from "./preference";
 import type {
   PreparedSourceLink,
   SourceLinkErrorCode,
@@ -54,6 +54,7 @@ function success(value: PreparedSourceLink): SourceLinkResult {
 
 interface CurrentSource {
   editor: Editor | null;
+  view: MarkdownView | null;
   text: string;
 }
 
@@ -70,7 +71,7 @@ type VaultApplyOutcome =
 export class SourceLinkService {
   constructor(
     private readonly app: App,
-    private readonly preference: BlockIdPreferenceStore,
+    private readonly preference: BlockIdPreferenceAccess,
   ) {}
 
   async prepare(
@@ -195,7 +196,7 @@ export class SourceLinkService {
     );
   }
 
-  private findOpenEditor(path: string): Editor | null {
+  private findOpenView(path: string): MarkdownView | null {
     const activeLeaf = this.app.workspace.activeLeaf;
     const leaves = this.app.workspace.getLeavesOfType("markdown");
     const orderedLeaves = activeLeaf
@@ -205,18 +206,26 @@ export class SourceLinkService {
     for (const leaf of orderedLeaves) {
       const view = leaf.view as MarkdownView;
       if (view.file?.path === path && view.editor) {
-        return view.editor;
+        return view;
       }
     }
     return null;
   }
 
   private async readCurrentSource(file: TFile): Promise<CurrentSource> {
-    const editor = this.findOpenEditor(file.path);
-    if (editor) {
-      return { editor, text: editor.getValue() };
+    const view = this.findOpenView(file.path);
+    if (view) {
+      return {
+        editor: view.editor,
+        view,
+        text: view.editor.getValue(),
+      };
     }
-    return { editor: null, text: await this.app.vault.read(file) };
+    return {
+      editor: null,
+      view: null,
+      text: await this.app.vault.read(file),
+    };
   }
 
   private relocateAndAnalyze(
@@ -352,6 +361,39 @@ export class SourceLinkService {
         return failure(
           "SOURCE_UPDATE_FAILED",
           "原文写入后的内容与预期不一致，无法确认链接目标。",
+        );
+      }
+
+      try {
+        // The query panel can take focus away from the Markdown view. Its
+        // current-mode cache can then lag behind the editor buffer, so save()
+        // would write the old text and revert the insertion. Synchronize the
+        // view with the exact text we just verified, then commit it explicitly.
+        if (
+          access.view &&
+          access.view.getViewData() !== edit.value.updatedSource
+        ) {
+          access.view.setViewData(edit.value.updatedSource, false);
+        }
+        if (
+          access.view &&
+          (access.view.getViewData() !== edit.value.updatedSource ||
+            access.view.editor.getValue() !== edit.value.updatedSource)
+        ) {
+          return failure(
+            "SOURCE_UPDATE_FAILED",
+            "原文视图未能与已验证的内容同步，无法确认链接目标。本次没有生成链接。",
+          );
+        }
+        await access.view?.save();
+      } catch (error) {
+        console.error(
+          "AI Vocabulary Collector: failed to sync or save the source after adding a Block ID",
+          error,
+        );
+        return failure(
+          "SOURCE_UPDATE_FAILED",
+          "Block ID 已写入编辑器，但原文视图未能保存到磁盘，无法确认链接目标。请先手动保存原文，再检查原段落。",
         );
       }
 

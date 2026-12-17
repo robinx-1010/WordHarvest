@@ -185,3 +185,127 @@ Unit tests additionally cover serial queue ordering, a failing folder/file
 create leaving no partial file, and a failing atomic update leaving an existing
 file unchanged. The real Obsidian write path was tested on the project's
 isolated test vault only.
+
+## Step 5 settings, SecretStorage and provider boundary
+
+The settings store, URL/path validation, key wrapper, mock provider and AI
+protocol layer are covered by Node tests. The real Obsidian 1.15.1 instance
+also verified:
+
+- `app.secretStorage.getSecret` / `setSecret` exist and work. A dummy key was
+  saved, reported only as a masked value, replaced (the stored value changed),
+  and cleared (status became unconfigured). It remained available after a
+  plugin reload. `data.json` contained only provider/model/base URL/paths/
+  language/Auto Save/Block ID permission; neither the dummy key nor a key field
+  appeared there.
+- Settings opened in a separate Obsidian settings window with all fields and
+  buttons rendered: Provider, Model, Base URL, password-type API Key field with
+  save/replace and clear buttons, Vocabulary Folder/File, Default Language,
+  Auto Save, Block ID preference reset and Save Settings.
+- Updating settings persisted normalized values, retained the existing
+  `blockIdPermission`, and changed the repository path immediately. A remote
+  plain-HTTP Base URL was rejected with a Chinese message and left the old
+  settings/path intact. Loopback HTTP was accepted for the local fake.
+- Auto Save defaulted to off. The actual API Key was never echoed in full.
+
+The real runtime in these tests made no request to DeepSeek or another external
+provider. Request construction, response parsing, HTTP status mapping, timeouts
+and the mock provider were verified with tests and injected transports.
+
+## Step 6 query view and lifecycle
+
+Public APIs used in Obsidian 1.15.1: `registerView`, `ItemView`, right-leaf
+creation, `setViewState`, `revealLeaf`, `getLeavesOfType`,
+`detachLeavesOfType`, and the existing `editor-menu` event.
+
+The isolated runtime opened exactly one right-sidebar query view and reused it.
+The menu included other core items plus **AI 查词**; clicking that item started
+the same query path as the production provider resolution (a test-only mock
+provider override was used for these lifecycle checks).
+
+- Loading showed the selected word/context, disabled Save, enabled Cancel, and
+  did not block editing: a note edit and undo completed while the promise was
+  pending.
+- Success showed a clear mock badge, all six explanation fields, Save and
+  Cancel; there was no Edit button.
+- Two immediate Save button clicks led to one write and one new vocabulary
+  entry. Save then became disabled and the panel displayed the saved path and
+  entry number.
+- Cancel while loading discarded the result; the late response did not restore
+  state or save. Cancel after success also discarded the result. Detaching the
+  query leaf during loading reset state and the late response caused no write.
+- A slow query A followed by a fast query B kept B's word/result after A
+  arrived. Auto Save being disabled meant neither was written.
+- Controller tests additionally cover Auto Save on/off, double-save races,
+  invalid/missing provider output, errors, retries, duplicate responses and
+  non-exact warnings.
+
+During runtime automation, a synthetic menu object missing methods called by
+unrelated core listeners caused console errors inside those listeners. Those
+were isolated to the test harness, not the plugin; the plugin item was present
+and invoking it worked.
+
+## Step 7 end-to-end and the source-save integration defect
+
+The E2E used a new ignored note (`e2e-runtime/article.md`) on Obsidian 1.15.1
+and the project's real loopback mock server:
+`http://127.0.0.1:8787/v1`. Settings selected `openai-compatible`, model
+`mock-model`, folder `E2E Vocabulary`, and a dummy key in SecretStorage. The
+in-memory mock provider override was cleared, so the request went through
+`RemoteWordProvider` → Obsidian `requestUrl` → the local server. The server
+bound to `127.0.0.1` only, accepted only the dummy key, and logged only the
+method/path/model/word (never Authorization or prompts).
+
+### Defect found and fixed
+
+On the first E2E Save, the confirmation modal was shown in the separate settings
+window and the article's Markdown view was not active. Approving correctly
+appended a Block ID to the **editor buffer**, but `editor.transaction` did not
+update the view's current-mode cached text. The original `waitForSubpath` timed
+out, so the save safely returned `LINK_TARGET_UNRESOLVED`; no vocabulary file
+was created. This was a real integration problem between the query/settings
+windows and the Step 3 source-link code, exposed by the first full E2E.
+
+The first attempted repair only called `MarkdownView.save()`; in this state
+`getViewData()` returned the old text, so saving could revert the editor. That
+attempt was rejected by the runtime test and not kept as the final solution.
+The final fix in `SourceLinkService`:
+
+1. after the existing editor transaction, verifies the editor contains the
+   exact updated paragraph;
+2. if `view.getViewData()` lags, synchronizes it with the verified editor text
+   using the public `view.setViewData(updatedText, false)`;
+3. verifies both the view and editor still contain the exact verified text;
+4. awaits the public `view.save()` so the file is actually written and indexed
+   before the original `waitForSubpath` link check.
+
+No unrelated text is regenerated: the sync uses the already validated
+`updatedSource`. The source was reset to the fixture, preference reset, plugin
+rebuilt/reloaded, and the full first-save case was repeated. It returned
+`saved`, persisted exactly one `^vocab-cd01a4c9` in the article, indexed that
+Block ID in `metadataCache`, created `E2E Vocabulary/Vocabulary.md` with one
+record, and produced the exact heading
+`#### 1. [[article#^vocab-cd01a4c9|ubiquitous]]`.
+
+### Final E2E checks after the fix
+
+- The local HTTP service actually received the completion requests and
+  returned a valid structured result. UI showed `openai-compatible · mock-model`
+  and `isMock: false` (not the clearly labelled mock-provider override).
+- First Save with the Block ID confirmation wrote the original note, index and
+  vocabulary record as above. The record contains the local service values,
+  provider/model, query time and hidden metadata.
+- Repeating the same word/source/paragraph then Save returned `duplicate`; the
+  file still had one metadata record marker (its link occurs twice as intended:
+  heading and source row), and no modal or further write occurred.
+- A separate ignored sample with the word `malformed` made the local service
+  return non-JSON content. The UI showed **AI 返回的内容不是有效的 JSON 对象。**,
+  code `INVALID_RESULT`, disabled Save, did not change the note and did not add
+  a vocabulary record.
+- The mock listener showed `127.0.0.1:8787`. The dummy key was absent from
+  plugin `data.json`, both E2E notes and `E2E Vocabulary/Vocabulary.md`.
+  Production source contained no `console.log/info/debug` calls.
+
+Limit of verification: no live DeepSeek or third-party OpenAI-compatible API
+was called because Phase 2 did not use a real key. The compatibility layer was
+verified against the local HTTP fake, not those external services.
