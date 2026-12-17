@@ -19,11 +19,18 @@ import {
   type SelectionCaptureResult,
   type SelectionSnapshot,
 } from "./selection";
+import { createObsidianVocabularyRepository } from "./vocabulary/obsidian-adapter";
+import type { VocabularyRepository } from "./vocabulary/repository";
+import type {
+  VocabularySaveInput,
+  VocabularySaveResult,
+} from "./vocabulary/types";
 
 export default class AIVocabularyCollectorPlugin extends Plugin {
   private latestSelectionCapture: SelectionCaptureResult | null = null;
   private preferenceStore!: BlockIdPreferenceStore;
   private sourceLinkService!: SourceLinkService;
+  private vocabularyRepository!: VocabularyRepository;
 
   override async onload(): Promise<void> {
     this.preferenceStore = new BlockIdPreferenceStore({
@@ -43,6 +50,7 @@ export default class AIVocabularyCollectorPlugin extends Plugin {
       this.app,
       this.preferenceStore,
     );
+    this.vocabularyRepository = createObsidianVocabularyRepository(this.app);
 
     this.registerEvent(
       this.app.workspace.on("editor-menu", (_menu, editor, info) => {
@@ -71,6 +79,16 @@ export default class AIVocabularyCollectorPlugin extends Plugin {
   ): Promise<SourceLinkResult> {
     return this.sourceLinkService.prepare(snapshot, options);
   }
+
+  getVocabularyPath(): string {
+    return this.vocabularyRepository.vocabularyPath;
+  }
+
+  async saveVocabularyEntry(
+    input: VocabularySaveInput,
+  ): Promise<VocabularySaveResult> {
+    return this.vocabularyRepository.save(input);
+  }
 }
 
 class AIVocabularyCollectorSettingTab extends PluginSettingTab {
@@ -86,7 +104,7 @@ class AIVocabularyCollectorSettingTab extends PluginSettingTab {
     containerEl.empty();
     containerEl.createEl("h2", { text: "AI Vocabulary Collector" });
     containerEl.createEl("p", {
-      text: "当前已接入选区上下文读取、Block ID 定位与授权。AI 模型、查词面板和生词库设置将在后续步骤接入。",
+      text: "当前已接入选区上下文读取、Block ID 定位与授权，以及 Markdown 生词库保存。AI 模型、查词面板和完整设置将在后续步骤接入。",
       cls: "aiv-skeleton-note",
     });
 

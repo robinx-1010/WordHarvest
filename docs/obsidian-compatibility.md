@@ -140,3 +140,48 @@ check now requires the captured text to still be a complete paragraph under
 the current Markdown boundaries. Regression tests cover same-line text and a
 continuation line; the real runtime retest returned `PARAGRAPH_CHANGED` and made
 no insertion. This defect affected only the isolated ignored test copy.
+
+## Step 4 vocabulary storage APIs verified in the real runtime
+
+The Markdown renderer, metadata codec, dedupe logic, path checks, and save
+queue are tested without Obsidian. The actual vault adapter additionally used
+these public APIs in the isolated Obsidian 1.15.1 instance:
+
+| Public API | How Step 4 uses it | Observed on Obsidian 1.15.1 |
+|---|---|---|
+| `Vault.getAbstractFileByPath` and `TFile` / `TFolder` checks | distinguish missing path, file, and folder | Correctly detected the absent vocabulary folder before the first save and the created folder/file afterward |
+| `Vault.createFolder` | create `AI Vocabulary` only on the first valid save | Returned success; actual folder appeared only after the valid save, not after an invalid one |
+| `Vault.create` | create `Vocabulary.md` on the first valid save | Created the header plus first complete record; result reported `createdFile: true` |
+| `Vault.read` | inspect live file contents for verification | Returned complete Markdown, including hidden metadata and visible fields |
+| `Vault.process` | append with latest-content recheck | Duplicate left file bytes unchanged; distinct saves preserved the previous content as a prefix; concurrent calls lost no records |
+
+Live Step 4 scenarios covered:
+
+- Before a valid save, the vocabulary folder and file did not exist. An invalid
+  empty field returned `INVALID_INPUT` and still created neither.
+- First valid save created `AI Vocabulary/Vocabulary.md`, returned `entryNumber:
+  1`, and wrote a clickable `[[source-a#^vocab-11111111|ubiquitous]]` heading,
+  all result fields, source context/heading/time, and hidden metadata.
+- Saving the same word/source/block again returned `duplicate` with the existing
+  record ID; file bytes and marker count were unchanged.
+- The same word in another article appended as entry 2 with its own link.
+- Markdown/HTML-sensitive definitions were escaped in the visible file
+  (`<script>` became `&lt;script&gt;`, brackets and Markdown markers were
+  neutralized), and a `-->` sequence could not terminate the hidden comment.
+- Four overlapping calls (one duplicate plus three distinct records) all
+  returned in order; entries 4–6 were present, with no lost or duplicate record.
+- Existing arbitrary Markdown notes were retained byte-for-byte as the prefix
+  when a record was appended.
+- Deliberately broken plugin metadata returned `CORRUPT_VOCABULARY_METADATA` and
+  left the file byte-for-byte unchanged. The isolated test file was restored.
+- In reading view Obsidian rendered the English words and source rows as
+  `a.internal-link` anchors whose `data-href` values pointed to the original
+  block IDs.
+- After changing metadata encoding, the rebuilt plugin still recognized all
+  legacy URL-safe records; a new entry was appended as entry 7 with a
+  comment-safe standard Base64 token containing no hyphen or underscore.
+
+Unit tests additionally cover serial queue ordering, a failing folder/file
+create leaving no partial file, and a failing atomic update leaving an existing
+file unchanged. The real Obsidian write path was tested on the project's
+isolated test vault only.
