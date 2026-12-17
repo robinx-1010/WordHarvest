@@ -1,0 +1,24 @@
+{
+  "name": "ai-vocabulary-collector",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Obsidian plugin development workspace for AI Vocabulary Collector",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "node esbuild.config.mjs production",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify": "npm run typecheck && npm test && npm run build",
+    "toolchain": "node --version && npm --version && tsc --version && esbuild --version && vitest --version"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "obsidian": "1.16.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

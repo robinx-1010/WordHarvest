@@ -1,0 +1,25 @@
+# Dependencies and local caches
+node_modules/
+.npm-cache/
+coverage/
+
+# Generated build output
+main.js
+*.map
+
+# Obsidian local plugin data
+data.json
+
+# Isolated test runtime state
+test-vault/.obsidian/
+test-vault/AI Vocabulary/
+test-runtime/
+
+# Local editor configuration and secrets
+.vscode/
+.idea/
+*.iml
+.env
+.env.*
+*.log
+.DS_Store
