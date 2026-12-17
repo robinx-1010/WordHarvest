@@ -53,8 +53,9 @@ the acceptance evidence, not only the type-check result.
 - The test plugin contains no network request, API-key access, note writes, or
   vocabulary writes in Step 1.
 
-This record covers the Step 1 skeleton and the Step 2 read-only selection
-capture. Later APIs must be checked again when they are introduced.
+This record covers the Step 1 skeleton, the Step 2 read-only selection capture,
+and the Step 3 source-link preparation. Later APIs must be checked again when
+they are introduced.
 
 ## Step 2 selection APIs verified in the real runtime
 
@@ -90,3 +91,52 @@ covered:
 
 Obsidian's `Editor.setSelection(...)` was used by the test harness only to set
 up those selection cases. It is not called by the plugin.
+
+## Step 3 source-link APIs verified in the real runtime
+
+The Step 3 layer uses the following public APIs. All were exercised in the
+isolated Obsidian 1.15.1 test vault; these checks go beyond the type package.
+
+| Public API | How Step 3 uses it | Observed on Obsidian 1.15.1 |
+|---|---|---|
+| `Modal`, `Setting`, `ButtonComponent` | first-use Block ID confirmation with two explicit choices | Native dialog rendered the paragraph, proposed marker, both buttons, and explicit deny persisted |
+| `Plugin.loadData` / `saveData` | Vault-scoped Block ID permission | `data.json` stored only `blockIdPermission`; allow survived real plugin disable/re-enable |
+| `Editor.transaction` | minimal insertion at the paragraph's last line | Undo removed exactly the added marker and redo restored it; surrounding text stayed intact |
+| `Vault.read` / `Vault.process` | read and atomically update a closed source file | A closed test note gained exactly one verified marker through the Vault path |
+| `Vault.getFileByPath` | resolve the captured source file | Resolved only project test-vault paths during verification |
+| `MetadataCache.getFileCache` | inspect current headings and blocks | New block became available in the cache and existing block was found |
+| `resolveSubpath` | validate `#^id` and `#Heading` targets | Existing block, newly added block, and heading fallback resolved; changed target did not get a false exact link |
+| `FileManager.generateMarkdownLink` | produce internal links using Obsidian preferences | Produced `[[ordinary#^vocab-a3b3dbde|ubiquitous]]` and heading/file fallback links |
+| `MetadataCache.getFirstLinkpathDest` | verify the generated link's destination file | Destination matched the captured source note before returning a link |
+
+Live Step 3 scenarios covered:
+
+- First ordinary paragraph with preference unset: native prompt shown; explicit
+  allow appended one marker and returned an exact verified block link.
+- Second ordinary paragraph after remembered allow: no prompt, one new marker,
+  exact verified link. The allow value survived a real plugin reload.
+- Paragraph already ending in `^existing-block`: reused without a prompt or an
+  edit.
+- List, blockquote, table, and fenced code selections with preference allow:
+  no modal, no source edit, heading-level fallback plus explicit non-exact
+  warning.
+- Explicit deny: persisted; no source edit; heading fallback returned; a second
+  ordinary selection in a no-heading note produced only a file-level fallback
+  without another prompt.
+- Closing the dialog with Escape: no source edit and no stored preference; the
+  result was `BLOCK_ID_CONFIRMATION_DISMISSED`.
+- Settings tab reset: actual button click saved the reset, showed a notice, and
+  returned the display to "尚未选择".
+- Closed source file: exact block link returned after the Vault atomic path.
+- Source text changed after capture: `PARAGRAPH_CHANGED`, no marker inserted.
+
+### Defect found and fixed during live verification
+
+An initial version of paragraph relocation only compared the text before the
+captured end offset. If text was appended inside the same paragraph after
+capture, it could still accept the old range and place a marker in the middle
+of the paragraph. The live test returned `LINK_TARGET_UNRESOLVED`. The relocation
+check now requires the captured text to still be a complete paragraph under
+the current Markdown boundaries. Regression tests cover same-line text and a
+continuation line; the real runtime retest returned `PARAGRAPH_CHANGED` and made
+no insertion. This defect affected only the isolated ignored test copy.

@@ -13,6 +13,7 @@ data.json
 # Isolated test runtime state
 test-vault/.obsidian/
 test-vault/AI Vocabulary/
+test-vault/anchors-runtime/
 test-runtime/
 
 # Local editor configuration and secrets
