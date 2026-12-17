@@ -315,8 +315,9 @@ verified against the local HTTP fake, not those external services.
 After the plugin was renamed, the manifest ID/name became `wordharvest` /
 `WordHarvest`, and the package, lockfile, UI text, settings, SecretStorage IDs,
 query view type, CSS prefixes, default folder/header, record ID prefix and
-hidden metadata marker were updated consistently. The project root directory
-name was intentionally kept unchanged.
+hidden metadata marker were updated consistently. The project folder was then
+renamed to `wordharvest` as well; README and the isolated Obsidian profile path
+were updated, and the repository was re-verified from its new absolute path.
 
 The isolated test Vault's plugin directory was renamed from the old ID to
 `test-vault/.obsidian/plugins/wordharvest/`, its `community-plugins.json` now

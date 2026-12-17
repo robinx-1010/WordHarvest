@@ -14,8 +14,9 @@ project's local OpenAI-compatible mock. Phase 3 editing/deletion was not started
 The plugin is now named **WordHarvest**, with Plugin ID `wordharvest` and package
 name `wordharvest`. Default storage is `WordHarvest/Vocabulary.md`; generated
 Markdown, hidden record IDs/metadata, query view identifiers, SecretStorage
-keys and CSS class prefixes all use the new name. The project folder path was
-kept unchanged as requested. Because the plugin had not been released or
+keys and CSS class prefixes all use the new name. The project folder itself was
+also renamed to `wordharvest`, with README and test-profile path references
+updated. Because the plugin had not been released or
 installed in a formal vault, the isolated test data was refreshed instead of
 adding a legacy identifier compatibility layer.
 
