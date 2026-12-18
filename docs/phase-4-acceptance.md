@@ -115,7 +115,11 @@ five-field `ubiquitous` result shown in the actual query panel and saved three
 `heading-fallback` (not exact paragraph links); the source note received no
 Block ID. The user reported opening the original note but sometimes only
 reaching its title, and no Block ID authorization was triggered from numbered
-list selections. Real-API duplicate and Cancel were not separately exercised.
+list selections. The user later manually verified in an independently installed
+V1.0.0, through the actual Obsidian interface, that saving an existing word
+again does not add a duplicate entry and that Cancel does not save the current
+query result. These two are user manual results; no new automated log or
+screenshot was added for them.
 
 The real-test `main.js` hash equals the final V1 production bundle. The test
 API key was found still present in SecretStorage during the final check, then
@@ -126,10 +130,11 @@ and remaining limitations.
 
 ## Remaining limits
 
-- Real DeepSeek query/display/Save/source-opening and Key handling were verified
-  by the user; real-API duplicate/Cancel were not separately exercised and must
-  not be claimed as passed. Exact paragraph positioning failed for list-derived
-  heading fallbacks and remains a known V1 limitation.
+- Real DeepSeek query/display/Save/source-opening, Key handling, duplicate
+  prevention and Cancel were verified by the user; duplicate prevention and
+  Cancel were manual checks in the independently installed V1.0.0. Exact
+  paragraph positioning failed for list-derived heading fallbacks and remains
+  a known V1 limitation.
 - Phase 3 features are not in this release: phrase/sentence templates, Edit,
   vocabulary manager, reading-mode mapping, richer anchor recovery and related
   settings remain in the deferred plan.

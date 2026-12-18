@@ -1,10 +1,10 @@
 # WordHarvest installation and use
 
 WordHarvest is a desktop Obsidian plugin that explains one selected English
-word and saves a concise Markdown vocabulary entry. This document is for the
-locally packaged **1.0.0 (V1) build**, frozen after a real DeepSeek query/smoke
-test. V1 has known location limitations listed below. It has not been uploaded
-to GitHub or submitted to the Obsidian community directory.
+word and saves a concise Markdown vocabulary entry. This guide covers installing
+and using version **1.0.0 (V1)**, including first-time settings, network use,
+privacy and backup. V1 has known location limitations listed below. WordHarvest
+is released under the MIT License; see the project's [LICENSE](LICENSE).
 
 ## Requirements
 
@@ -17,6 +17,10 @@ to GitHub or submitted to the Obsidian community directory.
   API key or allowing the plugin to edit source paragraphs.
 
 ## Install from the release package
+
+If WordHarvest is available in your Obsidian app under **Settings → Community
+plugins → Browse**, you can install it from there and enable it. The manual
+steps below cover a packaged build.
 
 The release archive contains a `wordharvest/` folder with:
 
@@ -55,7 +59,9 @@ Open **Settings → Community plugins → WordHarvest**.
 
 The Base URL and API Key are independent settings. Enter a real API Key only in
 your own trusted Obsidian profile; never post it in a chat, issue or commit.
-The plugin shows only a masked hint.
+The plugin shows only a masked hint. You must supply your own API Key;
+WordHarvest does not include a shared key, account or free quota, and provider
+usage may be billed according to that provider's terms.
 
 ### OpenAI-compatible local model/gateway
 
@@ -134,13 +140,14 @@ shown in the panel.
 - Existing `v1` vocabulary entries remain readable and deduplicable but keep
   their old visible layout. New saves use compact `v2` entries. Old records are
   not deleted or rewritten automatically; there is no automatic migration.
-- This is not a published community plugin and no guarantee is made for
-  unsupported Obsidian versions, mobile, other operating systems or real
-  third-party providers before those are separately verified.
+- V1 is desktop-only. No guarantee is made for unsupported Obsidian versions,
+  mobile, other operating systems or AI providers that have not been verified.
 - A user-configured real DeepSeek query with `deepseek-flash` produced three
-  saved entries. The real-API path was not separately tested for duplicate
-  prevention or Cancel; those were verified with local mocks. See the project's
-  `docs/v1-acceptance-report.md` for the full acceptance status.
+  saved entries. The user also manually verified in an independently installed
+  V1.0.0 that saving an existing word again does not add a duplicate entry and
+  that Cancel does not save the current result. These are user manual results;
+  no new automated log or screenshot was added for them. See the project's
+  [V1 acceptance report](docs/v1-acceptance-report.md) for the full status.
 
 ## Backup and uninstall
 
@@ -153,3 +160,8 @@ shown in the panel.
 - To reset plugin state for a test Vault, remove its
   `.obsidian/plugins/wordharvest/data.json` and clear the stored keys in the
   plugin settings. Do not copy another person's `data.json`.
+
+## License
+
+MIT License, Copyright (c) 2026 WordHarvest Contributors. See the repository's
+[LICENSE](LICENSE).

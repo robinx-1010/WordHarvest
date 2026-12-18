@@ -391,5 +391,7 @@ editor-menu query used the production `RemoteWordProvider` and Obsidian
 `requestUrl`, returned a six-field result, and Save succeeded with one v2
 record and a Block ID link to `release-smoke.md`. The temporary profile and
 test dummy key were then removed and the mock service stopped. This check used
-simulated model data only; the real user-configured API call remains pending.
-Details and hashes are in [phase-4-acceptance.md](phase-4-acceptance.md).
+simulated model data only. A subsequent user-configured real DeepSeek check and
+the user's later manual duplicate/Cancel verification are recorded in the
+[V1 acceptance report](v1-acceptance-report.md). Details of the local mock check
+and hashes are in [phase-4-acceptance.md](phase-4-acceptance.md).

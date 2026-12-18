@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "WordHarvest V1 Obsidian plugin workspace",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "main": "main.js",
   "type": "module",
   "scripts": {
