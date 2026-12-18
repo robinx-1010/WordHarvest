@@ -7,11 +7,14 @@ No Phase 3 features, new AI providers, or real API calls were added here.
 
 ## Status
 
-**Automated tests, release boundary cleanup, security checks, local runtime
-verification and candidate packaging are complete. The one user-configured real
-API call is pending and must not be marked passed.**
+Automated tests, release boundary cleanup, security checks, local runtime
+verification and candidate packaging were completed in this Phase 4 record. The
+user subsequently completed a real DeepSeek query/smoke test; final status,
+limitations, security cleanup and the V1.0.0 artifact are recorded in the
+[V1 acceptance report](v1-acceptance-report.md). The `0.1.0` artifact below was
+the pre-freeze candidate and is superseded by the final V1 package.
 
-The package is a local release candidate, not an uploaded GitHub release or
+The package was a local release candidate, not an uploaded GitHub release or
 Obsidian community-directory submission.
 
 ## Phase 4 work performed
@@ -79,7 +82,7 @@ list. A fresh isolated Obsidian 1.15.1 user-data profile loaded it:
   external service was called by this check.
 
 This proves installation from the packaged files, not a live external provider
-test; the latter is still pending below.
+test; the subsequently completed user real-API check is summarized below.
 
 ## Security audit
 
@@ -87,11 +90,12 @@ test; the latter is still pending below.
   secret-like `sk-…` values; none were found.
 - Production `main.js` contains none of the test/mock markers listed above.
 - Tracked source contains only explicitly fake test strings in
-  `tests/ai-protocol.test.ts` and `tests/settings-secrets.test.ts`; they are not
-  packaged.
+  `tests/ai-protocol.test.ts`, `tests/settings-secrets.test.ts` and
+  `tests/release-boundary.test.ts`; they are not packaged.
 - Local plugin `data.json` files checked in the test Vault and release-install
   Vault have no `apiKey`-like property or dummy key value; keys belong in
-  SecretStorage. The real-API Vault has no `data.json` at all yet.
+  SecretStorage. The real-API Vault's later `data.json` likewise contains no key
+  field (see the V1 acceptance report).
 - Tests, test Vault, `test-runtime`, node_modules, `.env` patterns and logs are
   ignored by Git. No real credential was entered by the agent or written into
   tracked files.
@@ -101,33 +105,37 @@ Obsidian profile, OS backups, cloud sync or third-party provider cannot expose
 data outside this project. `INSTALL.md` states that limitation and the context
 data sent on a real request.
 
-## Pending: user-performed real API verification
+## User-performed real API verification (completed after this record)
 
-The original Phase 4 plan requires one real call after the user configures
-their own Key. This has **not** been done and is not reported as passed.
+The user opened the isolated `test-runtime/real-api-vault/` and configured the
+DeepSeek official API with model `deepseek-flash`. A real query produced the
+five-field `ubiquitous` result shown in the actual query panel and saved three
+`v2` entries (`Obsidian`, `WordHarvest`, `ubiquitous`) to
+`WordHarvest Real API Check/Vocabulary.md`. All three links were
+`heading-fallback` (not exact paragraph links); the source note received no
+Block ID. The user reported opening the original note but sometimes only
+reaching its title, and no Block ID authorization was triggered from numbered
+list selections. Real-API duplicate and Cancel were not separately exercised.
 
-Prepared isolated Vault (ignored by Git):
-`test-runtime/real-api-vault/` containing only the extracted release plugin,
-`real-api-check.md`, `REAL-API-CHECK.md`, an enable list, and no `data.json` or
-key. Its default provider is DeepSeek and Auto Save is off.
-
-The user should open that Vault in Obsidian Desktop, enter their own key only
-inside the plugin settings, make one query for `ubiquitous`, optionally Save,
-then clear the key. Never send the key through chat or include it in a
-screenshot. After the test, report only: Provider/Model, success or error
-message, whether Save worked, and whether any key appeared in data/Markdown/log
-files. If the real provider fails or requires a code change, fix and rerun all
-release checks before updating this record and the candidate hash.
+The real-test `main.js` hash equals the final V1 production bundle. The test
+API key was found still present in SecretStorage during the final check, then
+cleared through its WordHarvest settings control; the UI changed to
+unconfigured and no key was found in audited files. See the
+[V1 acceptance report](v1-acceptance-report.md) for itemized statuses, evidence
+and remaining limitations.
 
 ## Remaining limits
 
-- Real external AI response quality/availability has not yet been verified.
+- Real DeepSeek query/display/Save/source-opening and Key handling were verified
+  by the user; real-API duplicate/Cancel were not separately exercised and must
+  not be claimed as passed. Exact paragraph positioning failed for list-derived
+  heading fallbacks and remains a known V1 limitation.
 - Phase 3 features are not in this release: phrase/sentence templates, Edit,
   vocabulary manager, reading-mode mapping, richer anchor recovery and related
   settings remain in the deferred plan.
 - Old `v1` vocabulary entries remain readable/deduplicable with their old visible
   layout; no automatic migration into newer schema is part of this release.
-- The candidate was exercised on Windows Obsidian 1.15.1. `minAppVersion 1.11.4`
+- The package was exercised on Windows Obsidian 1.15.1. `minAppVersion 1.11.4`
   is declared by manifest but not exhaustively runtime-tested; mobile is out of
   scope and `isDesktopOnly` is true.
 - Local mock provider and the mock HTTP server are development/test-only and are

@@ -1,8 +1,8 @@
 {
   "name": "wordharvest",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Obsidian plugin development workspace for WordHarvest",
+  "description": "WordHarvest V1 Obsidian plugin workspace",
   "license": "UNLICENSED",
   "main": "main.js",
   "type": "module",

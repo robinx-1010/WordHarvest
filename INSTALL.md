@@ -2,12 +2,13 @@
 
 WordHarvest is a desktop Obsidian plugin that explains one selected English
 word and saves a concise Markdown vocabulary entry. This document is for the
-locally packaged **0.1.0 release candidate**. It has not been uploaded to
-GitHub or submitted to the Obsidian community directory.
+locally packaged **1.0.0 (V1) build**, frozen after a real DeepSeek query/smoke
+test. V1 has known location limitations listed below. It has not been uploaded
+to GitHub or submitted to the Obsidian community directory.
 
 ## Requirements
 
-- Obsidian Desktop with community plugins available. The candidate was tested
+- Obsidian Desktop with community plugins available. V1 was tested
   on Windows with Obsidian **1.15.1**.
 - `manifest.json` declares `minAppVersion: 1.11.4`, but that lower version has
   not been exhaustively tested. Use 1.15.1 for the closest match to the tested
@@ -25,7 +26,7 @@ The release archive contains a `wordharvest/` folder with:
 - `README.md` — project overview and development notes
 - `INSTALL.md` — this guide
 
-1. Extract `wordharvest-0.1.0.zip`.
+1. Extract `wordharvest-1.0.0.zip`.
 2. Put the extracted `wordharvest` folder inside your Vault:
 
    ```text
@@ -118,15 +119,28 @@ shown in the panel.
 - Single English word only. Phrase/sentence templates, result Edit, a standalone
   vocabulary manager, reading-mode selection, richer anchor recovery and
   related settings are deferred in the retained Phase 3 plan.
+- **Exact positioning is not guaranteed.** Entries with an exact Block ID work;
+  heading/file fallback entries may open only the article (or heading), not the
+  original paragraph. The real DeepSeek test produced heading-fallback links.
+- **Numbered lists do not prompt for a Block ID.** V1 only offers first-use
+  Block ID consent for ordinary paragraphs. Lists, quotes, tables and other
+  non-ordinary structures are not auto-edited and instead use non-exact
+  fallback links with a warning.
+- **Locators can become stale.** V1 depends on existing Block IDs and fallback
+  links; it cannot guarantee positioning after source edits and has no
+  fingerprint recovery or automatic repair.
+- **No highlight-all-duplicates.** Clicking a saved word does not highlight every
+  occurrence of the same word in the source note.
 - Existing `v1` vocabulary entries remain readable and deduplicable but keep
   their old visible layout. New saves use compact `v2` entries. Old records are
   not deleted or rewritten automatically; there is no automatic migration.
 - This is not a published community plugin and no guarantee is made for
   unsupported Obsidian versions, mobile, other operating systems or real
   third-party providers before those are separately verified.
-- Real external API verification requires the user to configure their own key
-  in a test Vault. The Phase 4 automated and Obsidian runtime checks used local
-  mock services only. See the project's `docs/phase-4-acceptance.md` for status.
+- A user-configured real DeepSeek query with `deepseek-flash` produced three
+  saved entries. The real-API path was not separately tested for duplicate
+  prevention or Cancel; those were verified with local mocks. See the project's
+  `docs/v1-acceptance-report.md` for the full acceptance status.
 
 ## Backup and uninstall
 

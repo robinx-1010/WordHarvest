@@ -1,7 +1,8 @@
 # WordHarvest Phase 3 implementation plan
 
-Status: **deferred — retained for later, not started**. The user decided to keep
-this plan but skip Phase 3 for now and proceed to Phase 4 testing/packaging. No
+Status: **deferred — retained for later, not started**. The user kept this plan
+while skipping Phase 3 through Phase 4 and the V1.0.0 freeze. It is now an input
+to [the V2 roadmap](v2-roadmap.md), not an approved V2 implementation order. No
 implementation code has been changed for this plan.
 
 ## Baseline and confirmed scope

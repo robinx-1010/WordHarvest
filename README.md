@@ -1,11 +1,16 @@
 # WordHarvest
 
-An Obsidian desktop plugin. **Phase 2 is complete**: select one English word
-while editing, right-click **AI 查词**, review a concise five-item explanation
-in the right sidebar, and explicitly Save it to a deduplicated Markdown
-vocabulary file. The optional Phase 3 expansion is retained as a deferred plan
-in [docs/phase-3-plan.md](docs/phase-3-plan.md); it has not been implemented.
-Phase 4 testing and local release-candidate packaging are in progress.
+An Obsidian desktop plugin. **V1.0.0 is frozen with documented limitations**:
+select one English word while editing, right-click **AI 查词**, review a concise
+five-item explanation in the right sidebar, and explicitly Save it to a
+deduplicated Markdown vocabulary file.
+
+The optional Phase 3 expansion is retained as a deferred plan in
+[docs/phase-3-plan.md](docs/phase-3-plan.md); it has not been implemented.
+Phase 4 testing/packaging and V1 acceptance are recorded in
+[docs/v1-acceptance-report.md](docs/v1-acceptance-report.md); V1 is not claimed
+to pass every possible acceptance scenario (see known limitations below).
+Future work ideas are tracked in [docs/v2-roadmap.md](docs/v2-roadmap.md).
 
 Phase 2 includes test-only Mock data support under `tests/`, DeepSeek and
 OpenAI-compatible request boundaries, the settings page with SecretStorage API
@@ -14,9 +19,9 @@ Test Mock code is not bundled into the production `main.js`. Editing/deleting
 existing records, regeneration, streaming and any Phase 3 features are not part
 of this milestone.
 
-For installing the packaged build in a test Vault, see
-[INSTALL.md](INSTALL.md). The release candidate is local only and has not been
-uploaded to GitHub or submitted to the Obsidian community directory.
+For installing the packaged V1 build in a test Vault, see
+[INSTALL.md](INSTALL.md). The V1 package is local only and has not been uploaded
+to GitHub or submitted to the Obsidian community directory.
 
 ## What works
 
@@ -130,8 +135,39 @@ root in PowerShell.
 
 For a **real** service, choose DeepSeek (official endpoint
 `https://api.deepseek.com`) or OpenAI-compatible with an HTTPS Base URL, then
-enter your own API Key. This Phase 2 implementation was exercised against the
-local mock over real HTTP, not against a live provider.
+enter your own API Key. V1 was exercised by the user against the **DeepSeek
+official API with model `deepseek-flash`** in the isolated `real-api-vault`:
+the real query displayed and saved three results (`Obsidian`, `WordHarvest`,
+`ubiquitous`), with no mock markers. OpenAI-compatible was verified only
+against the loopback mock HTTP service, not a second live provider. The API
+key was cleared after testing; no real key is stored in the project.
+
+## V1 known limitations
+
+These are observed limitations of the frozen V1 behavior. They are not fixed in
+V1 and should not be treated as passing behavior:
+
+1. **Exact positioning is not guaranteed.** A vocabulary entry whose source is
+   a heading/file fallback opens the note (and heading if present), but may not
+   reach the original paragraph. In the real DeepSeek test, all three saved
+   entries were `heading-fallback` links.
+2. **Numbered list selections do not prompt for a Block ID.** V1 only offers
+   the Block ID consent flow for ordinary paragraphs. Lists, quotes, tables and
+   other non-ordinary structures are never auto-edited; they use a non-exact
+   fallback link instead. The real API test's list selections therefore
+   produced no Block ID prompt; the query panel displayed a non-exact warning.
+3. **Locators can become stale.** Existing precision depends on a stable Block
+   ID; fallback links can become outdated after source edits. V1 has no richer
+   fingerprint-based recovery or automatic link repair.
+4. **No highlight-all-duplicates behavior.** Clicking a saved word does not
+   highlight every occurrence of that word in the source note; it opens the
+   stored link only.
+
+The real-API smoke test confirmed a query, five-field result, Save, opening the
+source note and Key clearing. Real-API duplicate prevention and Cancel were not
+separately exercised in that session; they were verified with local mocks only.
+See the [V1 acceptance report](docs/v1-acceptance-report.md) for the itemized
+status.
 
 ## Commands
 
@@ -199,8 +235,11 @@ are categorized Chinese messages and do not include response bodies or keys.
   verified public APIs and the integration defect found and fixed in Step 7.
 - See [Phase 2 acceptance record](docs/phase-2-acceptance.md) for the checks,
   limitations and cleanup state.
-- See [Phase 4 acceptance record](docs/phase-4-acceptance.md) for release
-  checks, the pending user-configured real API verification and artifact hashes.
+- See the [V1 acceptance report](docs/v1-acceptance-report.md) for the final
+  itemized acceptance status, known limitations, security checks and V1 package
+  hash. [Phase 4 acceptance](docs/phase-4-acceptance.md) retains the earlier
+  testing/packaging record.
+- V2 planning inputs are in [docs/v2-roadmap.md](docs/v2-roadmap.md).
 - The retained but unstarted Phase 3 plan is
   [Phase 3 implementation plan](docs/phase-3-plan.md).
 
