@@ -1,10 +1,13 @@
 import type { SourceLinkResolution } from "../anchors/types";
 import type { SourceRange } from "../selection/types";
 import { normalizeEnglishWord } from "../selection/word";
+import { buildWordEntryDisplay } from "./presentation";
 import type {
   StoredSourceAnchor,
   StoredSourceContext,
   StoredVocabularyRecord,
+  StoredVocabularyRecordV1,
+  StoredVocabularyRecordV2,
   VocabularyIssue,
   VocabularyRecordDraft,
   VocabularySaveInput,
@@ -20,8 +23,8 @@ export const VOCABULARY_HEADER = [
 ].join("\n");
 
 const RECORD_BLOCK =
-  /<!-- wordharvest-record:v1:([A-Za-z0-9+/=_-]+) -->\r?\n([\s\S]*?)<!-- \/wordharvest-record -->/g;
-const START_MARKER_COUNT = /<!-- wordharvest-record:v1:/g;
+  /<!-- wordharvest-record:v([12]):([A-Za-z0-9+/=_-]+) -->\r?\n([\s\S]*?)<!-- \/wordharvest-record -->/g;
+const START_MARKER_COUNT = /<!-- wordharvest-record:v\d+:/g;
 const END_MARKER = "<!-- /wordharvest-record -->";
 const RECORD_ID_PATTERN = /^wordharvest-[0-9a-f]{16}$/;
 
@@ -93,8 +96,7 @@ function normalizeExplanation(
     "english",
     "partOfSpeech",
     "chineseMeaning",
-    "contextualMeaning",
-    "explanation",
+    "englishMeaning",
     "example",
     "exampleTranslation",
   ];
@@ -172,45 +174,61 @@ function readContext(value: unknown): StoredSourceContext | null {
   return { paragraph, previousSentence, currentSentence, nextSentence };
 }
 
-function readStoredRecord(value: unknown): StoredVocabularyRecord | null {
+function readStoredRecord(
+  value: unknown,
+  expectedVersion: 1 | 2,
+): StoredVocabularyRecord | null {
   if (!isRecordObject(value)) {
     return null;
   }
   const anchor = readAnchor(value.anchor);
-  const sourceContext = readContext(value.sourceContext);
+  const { recordId, word, normalizedWord, sourcePath } = value;
   if (
     !anchor ||
-    !sourceContext ||
-    value.schemaVersion !== 1 ||
-    typeof value.recordId !== "string" ||
-    !RECORD_ID_PATTERN.test(value.recordId) ||
-    typeof value.word !== "string" ||
-    typeof value.normalizedWord !== "string" ||
-    typeof value.sourcePath !== "string" ||
-    typeof value.sourceName !== "string" ||
-    !isNullableString(value.sourceHeading) ||
-    typeof value.queriedAt !== "string" ||
-    typeof value.language !== "string" ||
-    !isNullableString(value.provider) ||
-    !isNullableString(value.model)
+    value.schemaVersion !== expectedVersion ||
+    typeof recordId !== "string" ||
+    !RECORD_ID_PATTERN.test(recordId) ||
+    typeof word !== "string" ||
+    typeof normalizedWord !== "string" ||
+    typeof sourcePath !== "string"
   ) {
     return null;
   }
-  return {
+  const base = { recordId, word, normalizedWord, sourcePath, anchor };
+  if (expectedVersion === 2) {
+    const recordV2: StoredVocabularyRecordV2 = {
+      schemaVersion: 2,
+      ...base,
+    };
+    return recordV2;
+  }
+
+  const sourceContext = readContext(value.sourceContext);
+  const { sourceName, sourceHeading, queriedAt, language, provider, model } =
+    value;
+  if (
+    !sourceContext ||
+    typeof sourceName !== "string" ||
+    !isNullableString(sourceHeading) ||
+    typeof queriedAt !== "string" ||
+    typeof language !== "string" ||
+    !isNullableString(provider) ||
+    !isNullableString(model)
+  ) {
+    return null;
+  }
+  const recordV1: StoredVocabularyRecordV1 = {
     schemaVersion: 1,
-    recordId: value.recordId,
-    word: value.word,
-    normalizedWord: value.normalizedWord,
-    sourcePath: value.sourcePath,
-    sourceName: value.sourceName,
-    sourceHeading: value.sourceHeading,
+    ...base,
+    sourceName,
+    sourceHeading,
     sourceContext,
-    anchor,
-    queriedAt: value.queriedAt,
-    language: value.language,
-    provider: value.provider,
-    model: value.model,
+    queriedAt,
+    language,
+    provider,
+    model,
   };
+  return recordV1;
 }
 
 export interface ParsedVocabularyRecord {
@@ -239,7 +257,8 @@ export function parseVocabularyMarkdown(content: string): VocabularyParseResult 
   let matches = 0;
   for (const match of content.matchAll(RECORD_BLOCK)) {
     matches += 1;
-    const token = match[1];
+    const version = Number(match[1]) as 1 | 2;
+    const token = match[2];
     if (!token) {
       issues.push(`第 ${matches} 条生词记录缺少元数据。`);
       continue;
@@ -256,7 +275,7 @@ export function parseVocabularyMarkdown(content: string): VocabularyParseResult 
       issues.push(`第 ${matches} 条生词记录的元数据不是有效 JSON。`);
       continue;
     }
-    const record = readStoredRecord(decoded);
+    const record = readStoredRecord(decoded, version);
     if (!record) {
       issues.push(`第 ${matches} 条生词记录的元数据字段不完整或格式不正确。`);
       continue;
@@ -394,43 +413,16 @@ export function buildVocabularyRecordDraft(
     return anchorResult;
   }
 
-  const defaultNow = dependencies.now ?? (() => new Date());
-  const queriedAt = input.queriedAt?.trim() || defaultNow().toISOString();
-  const parsedTime = Date.parse(queriedAt);
-  if (Number.isNaN(parsedTime)) {
-    return failure(
-      "INVALID_INPUT",
-      "查询时间格式无效，本次没有保存任何内容。",
-    );
-  }
-  const language = input.language?.trim() || "zh-CN";
-  const provider = input.provider?.trim() || null;
-  const model = input.model?.trim() || null;
-  const sentences = snapshot.sentences;
-  const sourceContext: StoredSourceContext = {
-    paragraph: snapshot.paragraph?.text ?? null,
-    previousSentence: sentences?.previous ?? null,
-    currentSentence: sentences?.current ?? null,
-    nextSentence: sentences?.next ?? null,
-  };
-
   return {
     ok: true,
     value: {
       record: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         recordId,
         word: snapshot.word.text,
         normalizedWord,
         sourcePath: snapshot.file.path,
-        sourceName: snapshot.file.name,
-        sourceHeading: snapshot.heading?.text ?? null,
-        sourceContext,
         anchor: anchorResult.value,
-        queriedAt: new Date(parsedTime).toISOString(),
-        language,
-        provider,
-        model,
       },
       explanation,
     },
@@ -438,35 +430,26 @@ export function buildVocabularyRecordDraft(
 }
 
 export function renderVocabularyEntry(
-  record: StoredVocabularyRecord,
+  record: StoredVocabularyRecordV2,
   explanation: WordExplanation,
   entryNumber: number,
 ): string {
   const metadataToken = encodeMetadataToken(JSON.stringify(record));
-  const context =
-    record.sourceContext.currentSentence ??
-    record.sourceContext.paragraph ??
-    record.word;
-  const heading = record.sourceHeading
-    ? escapeMarkdownInline(record.sourceHeading)
-    : "（未找到标题）";
+  const display = buildWordEntryDisplay(explanation);
   const lines = [
-    `<!-- wordharvest-record:v1:${metadataToken} -->`,
+    `<!-- wordharvest-record:v${record.schemaVersion}:${metadataToken} -->`,
     `#### ${entryNumber}. ${record.anchor.link}`,
     "",
-    `- 词性（Part of Speech）：${escapeMarkdownInline(explanation.partOfSpeech)}`,
-    `- 中文（Chinese Meaning）：${escapeMarkdownInline(explanation.chineseMeaning)}`,
-    `- 语境含义（Contextual Meaning）：${escapeMarkdownInline(explanation.contextualMeaning)}`,
-    `- 解释（Explanation）：${escapeMarkdownInline(explanation.explanation)}`,
-    `- 例句（Example）：${escapeMarkdownInline(explanation.example)}`,
-    `- 例句翻译（Chinese Translation）：${escapeMarkdownInline(explanation.exampleTranslation)}`,
-    `- 原文语境：${escapeMarkdownInline(context)}`,
-    `- 原文标题：${heading}`,
-    `- 原文来源：${record.anchor.link}`,
-    `- 查询时间：${escapeMarkdownInline(record.queriedAt)}`,
   ];
-  if (!record.anchor.exact) {
-    lines.push("- 定位提示：此来源链接为非精确降级链接，无法保证定位到原段落。");
+  for (const field of display.fields) {
+    if (field.translation !== undefined) {
+      lines.push(
+        `- ${field.label}：${escapeMarkdownInline(field.value)}  `,
+        `  ${escapeMarkdownInline(field.translation)}`,
+      );
+    } else {
+      lines.push(`- ${field.label}：${escapeMarkdownInline(field.value)}`);
+    }
   }
   lines.push("<!-- /wordharvest-record -->");
   return lines.join("\n");

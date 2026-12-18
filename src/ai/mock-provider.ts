@@ -49,10 +49,9 @@ export class MockWordProvider implements WordProvider {
   private defaultExplanation(input: WordLookupContext): WordExplanation {
     return {
       english: input.word,
-      partOfSpeech: "noun（模拟数据）",
-      chineseMeaning: `【模拟】${input.word} 的中文释义`,
-      contextualMeaning: `【模拟】这是 ${input.word} 在当前原文语境中的具体含义。`,
-      explanation: "这是本地模拟结果，不是真实 AI 返回的解释。",
+      partOfSpeech: "noun",
+      chineseMeaning: `【模拟数据】${input.word} 的中文含义`,
+      englishMeaning: `A mock English definition for "${input.word}" from the local test provider.`,
       example: `This is a mock example sentence using ${input.word}.`,
       exampleTranslation: `这是一条使用 ${input.word} 的模拟例句翻译。`,
     };

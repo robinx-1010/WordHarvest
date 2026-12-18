@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseVocabularyMarkdown } from "../src/vocabulary/markdown";
+import {
+  buildVocabularyRecordDraft,
+  parseVocabularyMarkdown,
+} from "../src/vocabulary/markdown";
 import {
   resolveVocabularyPath,
   VocabularyRepository,
@@ -7,6 +10,7 @@ import {
 } from "../src/vocabulary/repository";
 import {
   makeFallbackLink,
+  makeLegacyV1Entry,
   makePreparedLink,
   makeSaveInput,
   makeSnapshot,
@@ -161,7 +165,7 @@ describe("VocabularyRepository save lifecycle", () => {
     expect(port.folders.has("WordHarvest")).toBe(true);
     const content = port.files.get("WordHarvest/Vocabulary.md");
     expect(content?.startsWith("# WordHarvest\n\n> ")).toBe(true);
-    expect(content).toContain("<!-- wordharvest-record:v1:");
+    expect(content).toContain("<!-- wordharvest-record:v2:");
     expect(parseVocabularyMarkdown(content ?? "").records).toHaveLength(1);
   });
 
@@ -224,14 +228,14 @@ describe("VocabularyRepository save lifecycle", () => {
     }
     const after = port.files.get("WordHarvest/Vocabulary.md") ?? "";
     expect(after.startsWith(existing)).toBe(true);
-    expect(after.slice(existing.length)).toMatch(/^\n\n<!-- wordharvest-record:v1:/u);
+    expect(after.slice(existing.length)).toMatch(/^\n\n<!-- wordharvest-record:v2:/u);
     expect(parseVocabularyMarkdown(after).records).toHaveLength(1);
   });
 
   it("refuses malformed metadata without changing a single byte", async () => {
     const port = new MemoryVaultPort();
     port.folders.add("WordHarvest");
-    const broken = "User content\n<!-- wordharvest-record:v1:broken -->\nmissing end";
+    const broken = "User content\n<!-- wordharvest-record:v2:broken -->\nmissing end";
     port.files.set("WordHarvest/Vocabulary.md", broken);
     const result = await makeRepository(port).save(makeSaveInput());
     expect(!result.ok && result.error.code).toBe("CORRUPT_VOCABULARY_METADATA");
@@ -254,7 +258,7 @@ describe("VocabularyRepository save lifecycle", () => {
     expect(otherPort.files.size).toBe(1);
   });
 
-  it("saves an explicitly non-exact fallback entry with a warning", async () => {
+  it("reports a fallback warning without adding a sixth visible entry field", async () => {
     const port = new MemoryVaultPort();
     const repo = makeRepository(port);
     const snapshot = makeSnapshot();
@@ -270,9 +274,62 @@ describe("VocabularyRepository save lifecycle", () => {
       expect(result.value.warning).toContain("非精确降级链接");
     }
     const content = port.files.get(repo.vocabularyPath) ?? "";
-    expect(content).toContain("- 定位提示：此来源链接为非精确降级链接");
+    expect(content).not.toContain("定位提示");
+    expect(content).not.toContain("非精确降级链接");
+    expect(content).toContain("- 英文释义：");
     const parsed = parseVocabularyMarkdown(content);
     expect(parsed.records[0]?.record.anchor.exact).toBe(false);
+  });
+
+  it("keeps a legacy v1 file unchanged for a duplicate and appends v2 safely for a new record", async () => {
+    const port = new MemoryVaultPort();
+    const snapshot = makeSnapshot();
+    const legacyBuild = buildVocabularyRecordDraft(
+      makeSaveInput({ snapshot }),
+      {
+        createRecordId: () => "wordharvest-0000000000000099",
+        now: fixedNow,
+      },
+    );
+    if (!legacyBuild.ok) {
+      throw new Error(legacyBuild.error.message);
+    }
+    const legacy = makeLegacyV1Entry(legacyBuild.value.record);
+    port.folders.add("WordHarvest");
+    port.files.set("WordHarvest/Vocabulary.md", legacy);
+    const repo = makeRepository(port);
+
+    const duplicate = await repo.save(makeSaveInput({ snapshot }));
+    expect(duplicate.ok).toBe(true);
+    if (duplicate.ok) {
+      expect(duplicate.value.status).toBe("duplicate");
+      if (duplicate.value.status === "duplicate") {
+        expect(duplicate.value.existingRecordId).toBe(
+          "wordharvest-0000000000000099",
+        );
+      }
+    }
+    expect(port.files.get(repo.vocabularyPath)).toBe(legacy);
+
+    const other = await repo.save(
+      makeSaveInput({
+        snapshot,
+        sourceLink: makePreparedLink(snapshot, "vocab-bbbbbbbb"),
+      }),
+    );
+    expect(other.ok).toBe(true);
+    if (other.ok && other.value.status === "saved") {
+      expect(other.value.entryNumber).toBe(2);
+    }
+    const after = port.files.get(repo.vocabularyPath) ?? "";
+    expect(after.startsWith(legacy)).toBe(true);
+    expect(after).toContain("旧版词条正文必须原样保留。");
+    const appended = after.slice(legacy.length);
+    expect(appended).toContain("<!-- wordharvest-record:v2:");
+    expect(appended).not.toContain("Contextual Meaning");
+    const parsed = parseVocabularyMarkdown(after);
+    expect(parsed.issues).toEqual([]);
+    expect(parsed.records.map((item) => item.record.schemaVersion)).toEqual([1, 2]);
   });
 });
 

@@ -17,6 +17,9 @@ test-vault/anchors-runtime/
 test-vault/vocabulary-runtime/
 test-vault/e2e-runtime/
 test-vault/E2E Vocabulary/
+test-vault/layout-runtime/
+test-vault/WordHarvest Layout Test/
+test-vault/WordHarvest Layout Acceptance/
 test-runtime/
 
 # Local editor configuration and secrets

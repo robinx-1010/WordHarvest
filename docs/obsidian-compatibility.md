@@ -341,3 +341,38 @@ Obsidian 1.15.1:
 The runtime-generated test vocabulary was removed again after verification.
 The automated suite still reports 12 test files and 181 passing tests, and the
 production build contains the new identity without the old plugin strings.
+
+## Concise word-entry layout verification
+
+The 2026-12-18 refinement changed the AI result contract and visible entry body.
+Unit coverage now includes a shared presentation builder, exact Markdown body
+lines, v1/v2 parse and duplicate planning. The real Obsidian 1.15.1 instance
+also verified the following with the updated loopback HTTP mock:
+
+- The right-sidebar panel rendered only the English word title and four grouped
+  fields in order: 词性, 中文含义, 英文释义, 例句. The example field had one
+  ordinary paragraph with the English sentence and one following block paragraph
+  with the Chinese translation (`.wordharvest-example-translation`). The old
+  selection/source/context/Provider badge nodes were absent.
+- After Save, the new vocabulary file contained `wordharvest-record:v2`, the
+  clickable word heading, and only the approved visible lines. The example line
+  ended in two Markdown hard-break spaces and the translation occupied the next
+  indented line; the reading view DOM rendered an actual `<br>` between them.
+- The rendered heading anchor had
+  `data-href="layout-runtime/article#^vocab-7b1cb3f1"`. A DOM click switched the
+  workspace to `layout-runtime/article.md` at that block. `metadataCache` had
+  the same block ID at source line 4, and the target paragraph was visible in
+  the reading viewport after scroll settled. This was a real internal-link
+  navigation check rather than only reading a saved string.
+- Save created one v2 record; the repeated same-word Save returned duplicate
+  with byte-identical file hash; Cancel left both file hashes unchanged. The
+  legacy v1 sample in `E2E Vocabulary` had unchanged SHA-256 throughout.
+- v2 hidden metadata decoded to exactly six keys: `schemaVersion`, `recordId`,
+  `word`, `normalizedWord`, `sourcePath`, `anchor`; the anchor carried only
+  `link`, `subpath`, `blockId`, `resolution`, `exact`, `locator`.
+
+The window was restored via the desktop tool only to allow Obsidian's reading
+view to render; it was not minimized/restored for automation assertions.
+The runtime profile, dummy key, temporary settings and local mock service were
+cleaned afterward. Human visual review is still requested (see the acceptance
+record); automated DOM checks are not represented as a human aesthetic sign-off.

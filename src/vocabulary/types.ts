@@ -8,8 +8,7 @@ export interface WordExplanation {
   english: string;
   partOfSpeech: string;
   chineseMeaning: string;
-  contextualMeaning: string;
-  explanation: string;
+  englishMeaning: string;
   example: string;
   exampleTranslation: string;
 }
@@ -41,24 +40,37 @@ export interface StoredSourceAnchor {
   locator: string;
 }
 
-export interface StoredVocabularyRecord {
-  schemaVersion: 1;
+interface StoredVocabularyRecordBase {
   recordId: string;
   word: string;
   normalizedWord: string;
   sourcePath: string;
+  anchor: StoredSourceAnchor;
+}
+
+/** Legacy metadata, kept only so old records remain readable and deduplicable. */
+export interface StoredVocabularyRecordV1 extends StoredVocabularyRecordBase {
+  schemaVersion: 1;
   sourceName: string;
   sourceHeading: string | null;
   sourceContext: StoredSourceContext;
-  anchor: StoredSourceAnchor;
   queriedAt: string;
   language: string;
   provider: string | null;
   model: string | null;
 }
 
+/** Lean metadata for new saves: identifiers, dedupe fields and the source anchor. */
+export interface StoredVocabularyRecordV2 extends StoredVocabularyRecordBase {
+  schemaVersion: 2;
+}
+
+export type StoredVocabularyRecord =
+  | StoredVocabularyRecordV1
+  | StoredVocabularyRecordV2;
+
 export interface VocabularyRecordDraft {
-  record: StoredVocabularyRecord;
+  record: StoredVocabularyRecordV2;
   explanation: WordExplanation;
 }
 

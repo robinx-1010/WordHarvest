@@ -10,6 +10,7 @@ import {
 } from "../src/vocabulary/markdown";
 import {
   makeFallbackLink,
+  makeLegacyV1Entry,
   makePreparedLink,
   makeSaveInput,
   makeSnapshot,
@@ -37,7 +38,7 @@ function expectAppend(plan: VocabularyAppendPlan) {
 }
 
 describe("vocabulary record construction", () => {
-  it("builds deterministic hidden metadata and stores source/query details", () => {
+  it("stores only identifiers, dedupe fields, and the anchor in v2 metadata", () => {
     const draft = buildDraft(
       makeSaveInput({
         queriedAt: "2026-12-17T22:50:00+08:00",
@@ -49,18 +50,12 @@ describe("vocabulary record construction", () => {
     );
 
     expect(draft.explanation.chineseMeaning).toBe("无处不在的；普遍存在的");
-    expect(draft.record).toMatchObject({
-      schemaVersion: 1,
+    expect(draft.record).toEqual({
+      schemaVersion: 2,
       recordId: "wordharvest-0000000000000001",
       word: "ubiquitous",
       normalizedWord: "ubiquitous",
       sourcePath: "articles/demo.md",
-      sourceName: "demo.md",
-      sourceHeading: "Context",
-      queriedAt: "2026-12-17T14:50:00.000Z",
-      language: "zh-CN",
-      provider: "mock",
-      model: "mock-word-model",
       anchor: {
         link: "[[demo#^vocab-aaaaaaaa|ubiquitous]]",
         subpath: "#^vocab-aaaaaaaa",
@@ -70,12 +65,25 @@ describe("vocabulary record construction", () => {
         locator: "block:vocab-aaaaaaaa",
       },
     });
-    expect(draft.record.sourceContext).toEqual({
-      paragraph: "The ubiquitous tool is useful.",
-      previousSentence: null,
-      currentSentence: "The ubiquitous tool is useful.",
-      nextSentence: null,
-    });
+    expect(Object.keys(draft.record).sort()).toEqual([
+      "anchor",
+      "normalizedWord",
+      "recordId",
+      "schemaVersion",
+      "sourcePath",
+      "word",
+    ]);
+    for (const omitted of [
+      "sourceName",
+      "sourceHeading",
+      "sourceContext",
+      "queriedAt",
+      "language",
+      "provider",
+      "model",
+    ]) {
+      expect(draft.record).not.toHaveProperty(omitted);
+    }
   });
 
   it("rejects blank explanation fields before any filesystem work", () => {
@@ -84,8 +92,7 @@ describe("vocabulary record construction", () => {
       "english",
       "partOfSpeech",
       "chineseMeaning",
-      "contextualMeaning",
-      "explanation",
+      "englishMeaning",
       "example",
       "exampleTranslation",
     ] as const) {
@@ -125,14 +132,7 @@ describe("vocabulary record construction", () => {
     }
   });
 
-  it("rejects inconsistent source links and invalid timestamps", () => {
-    const input = makeSaveInput({ queriedAt: "not-a-date" });
-    const badTime = buildVocabularyRecordDraft(input, {
-      createRecordId: sequentialRecordIds(),
-      now: fixedNow,
-    });
-    expect(!badTime.ok && badTime.error.code).toBe("INVALID_INPUT");
-
+  it("rejects inconsistent source links", () => {
     const snapshot = makeSnapshot();
     const goodLink = makePreparedLink(snapshot);
     const candidates = [
@@ -235,6 +235,40 @@ describe("stable vocabulary dedupe keys", () => {
 });
 
 describe("Markdown rendering and safe metadata", () => {
+  it("renders exactly the five approved items in order and no old display fields", () => {
+    const draft = buildDraft();
+    const entry = renderVocabularyEntry(draft.record, draft.explanation, 1);
+    const visible = entry
+      .replace(/^<!-- wordharvest-record:v2:[^\n]+ -->\n/u, "")
+      .replace(/\n<!-- \/wordharvest-record -->$/u, "");
+    expect(visible.split("\n")).toEqual([
+      "#### 1. [[demo#^vocab-aaaaaaaa|ubiquitous]]",
+      "",
+      "- 词性：adjective",
+      "- 中文含义：无处不在的；普遍存在的",
+      "- 英文释义：Seeming to be everywhere at the same time.",
+      `- 例句：${draft.explanation.example}  `,
+      `  ${draft.explanation.exampleTranslation}`,
+    ]);
+    for (const forbidden of [
+      "Part of Speech",
+      "Chinese Meaning",
+      "Contextual Meaning",
+      "Explanation",
+      "原文语境",
+      "原文标题",
+      "原文来源",
+      "查询时间",
+      "定位提示",
+      "Provider",
+      "Model",
+    ]) {
+      expect(visible).not.toContain(forbidden);
+    }
+    expect(visible).not.toContain("mock");
+    expect(parseVocabularyMarkdown(entry).records[0]?.record.schemaVersion).toBe(2);
+  });
+
   it("escapes Markdown/HTML formatting and keeps metadata out of harm's way", () => {
     const tricky =
       "  *stars* [link](x) <b>bold</b> & pipe | _under_ ~strike~ $math$ #tag `code` \\slash\nsecond line  ";
@@ -252,12 +286,12 @@ describe("Markdown rendering and safe metadata", () => {
       makeSaveInput({
         explanation: {
           chineseMeaning: tricky,
-          explanation: "contains --> comment terminator and <script>alert(1)</script>",
+          englishMeaning: "Contains --> and <script>alert(1)</script>.",
         },
       }),
     );
     const entry = renderVocabularyEntry(draft.record, draft.explanation, 1);
-    expect(entry.startsWith("<!-- wordharvest-record:v1:")).toBe(true);
+    expect(entry.startsWith("<!-- wordharvest-record:v2:")).toBe(true);
     expect(entry.endsWith("<!-- /wordharvest-record -->")).toBe(true);
     expect(entry).not.toContain("<script>");
     expect(entry).toContain("&lt;script&gt;");
@@ -269,16 +303,19 @@ describe("Markdown rendering and safe metadata", () => {
       makeSaveInput({
         explanation: {
           chineseMeaning: "含 --> 与 ** 和 ]]> 的释义",
-          contextualMeaning: "第一行\n第二行",
+          englishMeaning: "First line.\nSecond line.",
         },
       }),
     );
     const entry = renderVocabularyEntry(draft.record, draft.explanation, 1);
     expect(entry).toContain("#### 1. [[demo#^vocab-aaaaaaaa|ubiquitous]]");
-    expect(entry).toContain("- 中文（Chinese Meaning）：");
-    expect(entry).toContain("- 原文来源：[[demo#^vocab-aaaaaaaa|ubiquitous]]");
-    expect(entry).toContain("- 查询时间：2026-12-17T22:50:00.000Z");
-    expect(entry).not.toContain("- 定位提示：");
+    expect(entry).toContain("- 词性：adjective");
+    expect(entry).toContain("- 中文含义：");
+    expect(entry).toContain("- 英文释义：First line. Second line.");
+    expect(entry).toContain("- 例句：");
+    expect(entry).not.toContain("原文来源");
+    expect(entry).not.toContain("查询时间");
+    expect(entry).not.toContain("定位提示");
 
     const parsed = parseVocabularyMarkdown(entry);
     expect(parsed.issues).toEqual([]);
@@ -290,7 +327,7 @@ describe("Markdown rendering and safe metadata", () => {
   it("uses comment-safe metadata tokens and still reads legacy URL-safe tokens", () => {
     const draft = buildDraft();
     const entry = renderVocabularyEntry(draft.record, draft.explanation, 1);
-    const token = /^<!-- wordharvest-record:v1:([^ ]+) -->/u.exec(entry)?.[1];
+    const token = /^<!-- wordharvest-record:v2:([^ ]+) -->/u.exec(entry)?.[1];
     expect(token).toBeTruthy();
     expect(token).not.toContain("-");
     expect(token).not.toContain("_");
@@ -305,7 +342,7 @@ describe("Markdown rendering and safe metadata", () => {
     expect(parsed.records[0]?.record).toEqual(draft.record);
   });
 
-  it("adds an explicit visible warning for a non-exact fallback link", () => {
+  it("keeps a non-exact fallback warning out of the five-item entry body", () => {
     const snapshot = makeSnapshot();
     const draft = buildDraft(
       makeSaveInput({
@@ -314,11 +351,59 @@ describe("Markdown rendering and safe metadata", () => {
       }),
     );
     const entry = renderVocabularyEntry(draft.record, draft.explanation, 1);
-    expect(entry).toContain("- 定位提示：此来源链接为非精确降级链接");
+    expect(entry).not.toContain("定位提示");
+    expect(entry).not.toContain("非精确");
   });
 });
 
 describe("append planning and deduplication", () => {
+  it("preserves v1 records byte-for-byte, dedupes them, and appends new v2 entries", () => {
+    const snapshot = makeSnapshot();
+    const legacyBuild = buildVocabularyRecordDraft(
+      makeSaveInput({ snapshot }),
+      {
+        createRecordId: () => "wordharvest-0000000000000099",
+        now: fixedNow,
+      },
+    );
+    if (!legacyBuild.ok) {
+      throw new Error(legacyBuild.error.message);
+    }
+    const legacy = makeLegacyV1Entry(legacyBuild.value.record);
+    const parsedLegacy = parseVocabularyMarkdown(legacy);
+    expect(parsedLegacy.issues).toEqual([]);
+    expect(parsedLegacy.records).toHaveLength(1);
+    expect(parsedLegacy.records[0]?.record.schemaVersion).toBe(1);
+
+    const duplicate = planVocabularyAppend(legacy, buildDraft());
+    expect(duplicate.kind).toBe("duplicate");
+    if (duplicate.kind === "duplicate") {
+      expect(duplicate.existingRecordId).toBe("wordharvest-0000000000000099");
+      expect(duplicate.existingRecords).toBe(1);
+    }
+
+    const other = buildDraft(
+      makeSaveInput({
+        snapshot,
+        sourceLink: makePreparedLink(snapshot, "vocab-bbbbbbbb"),
+      }),
+    );
+    const plan = expectAppend(planVocabularyAppend(legacy, other));
+    expect(plan.entryNumber).toBe(2);
+    expect(plan.content.startsWith(legacy)).toBe(true);
+    expect(plan.content).toContain("旧版词条正文必须原样保留。");
+    expect(plan.content).toContain("Contextual Meaning");
+    const appended = plan.content.slice(legacy.length);
+    expect(appended).not.toContain("Contextual Meaning");
+    expect(appended).not.toContain("查询时间");
+    expect(appended).toContain("- 英文释义：Seeming to be everywhere at the same time.");
+    expect(appended).toContain("<!-- wordharvest-record:v2:");
+    const parsed = parseVocabularyMarkdown(plan.content);
+    expect(parsed.issues).toEqual([]);
+    expect(parsed.records.map((item) => item.record.schemaVersion)).toEqual([1, 2]);
+    expect(parsed.records[0]?.raw).toBe(legacy);
+  });
+
   it("builds a new file with a header and first clickable record", () => {
     const plan = expectAppend(planVocabularyAppend("", buildDraft()));
     expect(plan.entryNumber).toBe(1);
@@ -333,7 +418,7 @@ describe("append planning and deduplication", () => {
     const existing = "# My own notes\n\nKeep **this exactly**.";
     const plan = expectAppend(planVocabularyAppend(existing, buildDraft()));
     expect(plan.content.startsWith(existing)).toBe(true);
-    expect(plan.content.slice(existing.length)).toMatch(/^\n\n<!-- wordharvest-record:v1:/u);
+    expect(plan.content.slice(existing.length)).toMatch(/^\n\n<!-- wordharvest-record:v2:/u);
     expect(plan.content).not.toContain("# WordHarvest\n");
     expect(plan.entryNumber).toBe(1);
     expect(parseVocabularyMarkdown(plan.content).records).toHaveLength(1);
@@ -344,7 +429,7 @@ describe("append planning and deduplication", () => {
     );
     expect(secondPlan.content.startsWith(existingWithBlankLine)).toBe(true);
     expect(secondPlan.content.slice(existingWithBlankLine.length)).toMatch(
-      /^<!-- wordharvest-record:v1:/u,
+      /^<!-- wordharvest-record:v2:/u,
     );
   });
 
@@ -437,6 +522,7 @@ describe("append planning and deduplication", () => {
       "<!-- wordharvest-record:v1:not-valid-json -->\n#### broken\n<!-- /wordharvest-record -->",
       "User text\n<!-- wordharvest-record:v1:abc -->\nno closing marker",
       "<!-- wordharvest-record:v1:eyJzY2hlbWFWZXJzaW9uIjoxfQ -->\n#### bad shape\n<!-- /wordharvest-record -->",
+      "<!-- wordharvest-record:v3:eyJzY2hlbWFWZXJzaW9uIjozfQ -->\n#### future\n<!-- /wordharvest-record -->",
     ];
     for (const content of malformed) {
       const parsed = parseVocabularyMarkdown(content);

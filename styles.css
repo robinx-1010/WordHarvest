@@ -38,7 +38,6 @@
   line-height: var(--line-height-normal);
 }
 
-.wordharvest-selection-card,
 .wordharvest-result {
   margin-block: var(--size-4-3);
   padding: var(--size-4-3);
@@ -47,32 +46,9 @@
   border-radius: var(--radius-m);
 }
 
-.wordharvest-selection-label {
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  margin-block-end: var(--size-2-1);
-}
-
-.wordharvest-selected-word {
-  margin: 0;
+.wordharvest-query-word,
+.wordharvest-entry-title {
   color: var(--text-accent);
-}
-
-.wordharvest-source-meta {
-  margin-block-start: var(--size-4-1);
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  overflow-wrap: anywhere;
-}
-
-.wordharvest-context {
-  margin: var(--size-4-3) 0 0;
-  padding-inline-start: var(--size-4-3);
-  border-inline-start: 2px solid var(--interactive-accent);
-  color: var(--text-normal);
-  line-height: var(--line-height-normal);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .wordharvest-query-loading {
@@ -98,29 +74,6 @@
   }
 }
 
-.wordharvest-result-topline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--size-4-2);
-  margin-block-end: var(--size-4-3);
-}
-
-.wordharvest-provider-badge {
-  padding: 2px var(--size-4-2);
-  color: var(--text-muted);
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--radius-s);
-  font-size: var(--font-ui-smaller);
-}
-
-.wordharvest-provider-badge.is-mock {
-  color: var(--text-warning);
-  border-color: var(--text-warning);
-}
-
 .wordharvest-result-field {
   margin-block: var(--size-4-3);
 }
@@ -130,8 +83,6 @@
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
   font-weight: var(--font-semibold);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
 }
 
 .wordharvest-result-field p {
@@ -140,6 +91,10 @@
   line-height: var(--line-height-normal);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.wordharvest-result-field p.wordharvest-example-translation {
+  margin-block-start: var(--size-2-2);
 }
 
 .wordharvest-query-actions {

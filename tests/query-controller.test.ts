@@ -365,6 +365,17 @@ describe("query Save behavior", () => {
       model: "local-mock",
     });
     expect(input?.explanation.chineseMeaning).toBe("含义-ubiquitous");
+    expect(input?.explanation).toEqual(
+      harness.controller.state.analysis?.explanation,
+    );
+    expect(Object.keys(input?.explanation ?? {}).sort()).toEqual([
+      "chineseMeaning",
+      "english",
+      "englishMeaning",
+      "example",
+      "exampleTranslation",
+      "partOfSpeech",
+    ]);
     expect(input?.sourceLink).toEqual(makePreparedLink(harness.snapshot));
     expect(harness.controller.state).toMatchObject({
       saveStatus: "saved",

@@ -23,8 +23,7 @@ const explanation = {
   english: "ubiquitous",
   partOfSpeech: "adjective",
   chineseMeaning: "无处不在的；普遍存在的",
-  contextualMeaning: "在本文中表示这项技术已经融入日常生活的方方面面。",
-  explanation: "用来形容某事物似乎到处都存在或非常普遍。",
+  englishMeaning: "Seeming to be everywhere at the same time.",
   example: "The technology has become ubiquitous in modern society.",
   exampleTranslation: "这项技术在现代社会已经变得无处不在。",
 };
@@ -70,6 +69,11 @@ describe("chat completion request boundary", () => {
     const messages = body.messages as Array<{ role: string; content: string }>;
     expect(messages[0]?.role).toBe("system");
     expect(messages[0]?.content).toContain("JSON");
+    expect(messages[0]?.content).toContain(
+      "english, partOfSpeech, chineseMeaning, englishMeaning, example, exampleTranslation",
+    );
+    expect(messages[0]?.content).not.toContain("contextualMeaning");
+    expect(messages[0]?.content).not.toContain("seven");
     expect(messages[1]?.content).toContain('Selected English word: "ubiquitous"');
     expect(messages[1]?.content).toContain("Context");
     expect(messages[1]?.content).toContain("The technology has become ubiquitous");
@@ -135,7 +139,19 @@ describe("AI result validation", () => {
 
   it.each([
     ["not json", "INVALID_RESULT"],
-    [JSON.stringify({ ...explanation, contextualMeaning: "" }), "INVALID_RESULT"],
+    [JSON.stringify({ ...explanation, englishMeaning: "" }), "INVALID_RESULT"],
+    [
+      JSON.stringify({
+        english: "ubiquitous",
+        partOfSpeech: "adjective",
+        chineseMeaning: "无处不在的",
+        contextualMeaning: "旧版语境含义",
+        explanation: "旧版解释",
+        example: "Old example.",
+        exampleTranslation: "旧翻译",
+      }),
+      "INVALID_RESULT",
+    ],
     [JSON.stringify({ ...explanation, extra: "unexpected" }), "INVALID_RESULT"],
     [JSON.stringify({ ...explanation, exampleTranslation: 42 }), "INVALID_RESULT"],
     [JSON.stringify(explanation).slice(0, -12), "INVALID_RESULT"],
@@ -173,6 +189,24 @@ describe("AI result validation", () => {
       "ubiquitous",
     );
     expect(!wrongWord.ok && wrongWord.error.code).toBe("WORD_MISMATCH");
+  });
+
+  it("accepts only the six-field explanation structure", () => {
+    const parsed = parseWordExplanation(JSON.stringify(explanation));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(Object.keys(parsed.value).sort()).toEqual([
+        "chineseMeaning",
+        "english",
+        "englishMeaning",
+        "example",
+        "exampleTranslation",
+        "partOfSpeech",
+      ]);
+    }
+    const missingDefinition = { ...explanation } as Record<string, unknown>;
+    delete missingDefinition.englishMeaning;
+    expect(parseWordExplanation(JSON.stringify(missingDefinition)).ok).toBe(false);
   });
 
   it.each([
@@ -275,12 +309,12 @@ describe("mock provider", () => {
       respond: (input) => ({
         ...explanation,
         english: input.word,
-        explanation: "自定义模拟结果。",
+        englishMeaning: "A custom mock English definition.",
       }),
     });
     const result = await provider.analyzeWord(lookup);
-    expect(result.ok && result.value.explanation.explanation).toBe(
-      "自定义模拟结果。",
+    expect(result.ok && result.value.explanation.englishMeaning).toBe(
+      "A custom mock English definition.",
     );
   });
 });

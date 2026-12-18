@@ -3,6 +3,7 @@ import type {
   QueryController,
   QueryViewState,
 } from "../query/query-controller";
+import { buildWordEntryDisplay } from "../vocabulary/presentation";
 
 export const QUERY_VIEW_TYPE = "wordharvest-query";
 
@@ -57,8 +58,16 @@ export class VocabularyQueryView extends ItemView {
       return;
     }
 
-    if (state.snapshot) {
-      this.renderSelection(root, state);
+    const selectedWord =
+      state.snapshot?.word.text ?? state.analysis?.explanation.english;
+    if (
+      (state.status === "loading" || state.status === "error") &&
+      selectedWord
+    ) {
+      root.createEl("h3", {
+        text: selectedWord,
+        cls: "wordharvest-query-word",
+      });
     }
 
     if (state.status === "loading") {
@@ -92,63 +101,27 @@ export class VocabularyQueryView extends ItemView {
     this.renderActions(root, state);
   }
 
-  private renderSelection(root: HTMLElement, state: QueryViewState): void {
-    const snapshot = state.snapshot;
-    if (!snapshot) {
-      return;
-    }
-    const card = root.createDiv({ cls: "wordharvest-selection-card" });
-    card.createDiv({ cls: "wordharvest-selection-label", text: "所选单词" });
-    card.createEl("h3", { cls: "wordharvest-selected-word", text: snapshot.word.text });
-    const meta = card.createDiv({ cls: "wordharvest-source-meta" });
-    meta.createSpan({ text: snapshot.file.path });
-    if (snapshot.heading) {
-      meta.createSpan({ cls: "wordharvest-meta-separator", text: " · " });
-      meta.createSpan({ text: snapshot.heading.text });
-    }
-    const context =
-      snapshot.sentences?.current ||
-      snapshot.paragraph?.text ||
-      snapshot.rawSelection;
-    const quote = card.createEl("blockquote", { cls: "wordharvest-context" });
-    quote.setText(context);
-  }
-
   private renderResult(root: HTMLElement, state: QueryViewState): void {
     if (!state.analysis) {
       return;
     }
-    const analysis = state.analysis;
-    const explanation = analysis.explanation;
+    const display = buildWordEntryDisplay(state.analysis.explanation);
     const result = root.createDiv({ cls: "wordharvest-result" });
-    const top = result.createDiv({ cls: "wordharvest-result-topline" });
-    top.createEl("h3", { text: explanation.english });
-    top.createSpan({
-      cls: "wordharvest-provider-badge",
-      text: analysis.isMock
-        ? "模拟数据（未调用真实模型）"
-        : `${analysis.provider} · ${analysis.model}`,
+    result.createEl("h3", {
+      text: display.title,
+      cls: "wordharvest-entry-title",
     });
-    if (analysis.isMock) {
-      top.addClass("is-mock");
+    for (const displayField of display.fields) {
+      const field = result.createDiv({ cls: "wordharvest-result-field" });
+      field.createEl("h4", { text: displayField.label });
+      field.createEl("p", { text: displayField.value });
+      if (displayField.translation !== undefined) {
+        field.createEl("p", {
+          text: displayField.translation,
+          cls: "wordharvest-example-translation",
+        });
+      }
     }
-
-    this.renderField(result, "Part of Speech", explanation.partOfSpeech);
-    this.renderField(result, "Chinese Meaning", explanation.chineseMeaning);
-    this.renderField(result, "Contextual Meaning", explanation.contextualMeaning);
-    this.renderField(result, "Explanation", explanation.explanation);
-    this.renderField(result, "Example", explanation.example);
-    this.renderField(result, "例句翻译", explanation.exampleTranslation);
-  }
-
-  private renderField(
-    container: HTMLElement,
-    label: string,
-    value: string,
-  ): void {
-    const field = container.createDiv({ cls: "wordharvest-result-field" });
-    field.createEl("h4", { text: label });
-    field.createEl("p", { text: value });
   }
 
   private renderSaveStatus(root: HTMLElement, state: QueryViewState): void {

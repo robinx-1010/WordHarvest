@@ -7,10 +7,9 @@ const MAX_BODY_BYTES = 1_000_000;
 function mockExplanation(word) {
   return {
     english: word,
-    partOfSpeech: "noun（本地模拟服务）",
-    chineseMeaning: `【本地模拟】${word} 的中文释义`,
-    contextualMeaning: `【本地模拟】这是 ${word} 在这篇英文样例中的语境含义。`,
-    explanation: "这是本地模拟服务返回的固定解释，不是真实模型输出。",
+    partOfSpeech: "noun",
+    chineseMeaning: `【本地模拟】${word} 的中文含义`,
+    englishMeaning: `A concise mock English definition for "${word}" from the local test service.`,
     example: `This mock example sentence uses ${word} in a new context.`,
     exampleTranslation: `这是一条使用 ${word} 的模拟例句翻译。`,
   };

@@ -1,9 +1,9 @@
 # WordHarvest
 
 An Obsidian desktop plugin. **Phase 2 is complete**: select one English word
-while editing, right-click **AI 查词**, read a structured explanation in the
-right sidebar, and explicitly Save it to a deduplicated Markdown vocabulary
-file.
+while editing, right-click **AI 查词**, review a concise five-item explanation
+in the right sidebar, and explicitly Save it to a deduplicated Markdown
+vocabulary file.
 
 Phase 2 includes the Mock provider, DeepSeek and OpenAI-compatible request
 boundaries, the settings page with SecretStorage API keys, the right-sidebar
@@ -33,18 +33,21 @@ milestone.
   Block ID preference share one `data.json` object. The settings page can save,
   replace and clear a key without showing the complete value.
 - **Query panel** — a reusable right-sidebar ItemView shows the selected word,
-  its context, loading state, provider/model (or an explicit mock badge), the
-  structured explanation, and Save/Cancel. Cancel, closing the panel, a new
-  query, or a late response cannot cause an old result to be saved or overwrite
-  a newer result. Save is disabled unless there is a valid result.
+  loading/error state, and the same five-item structure as the saved entry:
+  word title, 词性, 中文含义, 英文释义, and 例句 with its translation
+  on the next line. Source metadata and Provider/Model labels are not shown in
+  the result. Cancel, closing the panel, a new query, or a late response cannot
+  cause an old result to be saved or overwrite a newer result. Save is disabled
+  unless there is a valid result.
 - **Auto Save** — off by default. When explicitly enabled, only a successful,
   validated result is handed to the same preparation and save path. Failures
   and non-exact link outcomes follow their normal warnings/errors.
 - **Markdown storage** — default `WordHarvest/Vocabulary.md`. The folder and
   file are created only on the first valid save. Existing user Markdown is
-  preserved byte-for-byte. Duplicate normalized English + source file + paragraph
-  locator returns `duplicate`. Saves are serialized, use an atomic latest-content
-  recheck, and keep metadata in comment-safe hidden markers.
+  preserved byte-for-byte. New entries use the compact five-item layout and
+  keep only locator/dedupe metadata in a comment-safe hidden marker. Duplicate
+  normalized English + source file + paragraph locator returns `duplicate`.
+  Saves are serialized and use an atomic latest-content recheck.
 
 ## Try it in the isolated test vault
 
@@ -83,7 +86,7 @@ root in PowerShell.
    | Model | `mock-model` |
    | Base URL | `http://127.0.0.1:8787/v1` |
    | API Key | `mock-local-key` → click **保存密钥** |
-   | Vocabulary Folder | `E2E Vocabulary` |
+   | Vocabulary Folder | `WordHarvest Layout Test` |
    | Vocabulary File | `Vocabulary.md` |
    | Default Language | `zh-CN` |
    | Auto Save | leave off |
@@ -92,25 +95,24 @@ root in PowerShell.
    Click **保存设置** after editing the fields; the API Key has its own Save
    Key button. The page shows only a masked key after it is stored.
 
-4. **Use a clean sample note.** If the sample was used before, restore its
-   original text and clear the generated test folder first:
+4. **Use a new sample note without touching existing records.** This step uses
+   a separate `layout-runtime` note and `WordHarvest Layout Test` vocabulary
+   folder so the earlier `E2E Vocabulary` test data is left alone:
 
    ```powershell
-   New-Item -ItemType Directory -Force .\test-vault\e2e-runtime | Out-Null
-   Copy-Item .\tests\fixtures\e2e\article.md .\test-vault\e2e-runtime\article.md -Force
-   Remove-Item -LiteralPath '.\test-vault\E2E Vocabulary' -Recurse -Force -ErrorAction SilentlyContinue
+   New-Item -ItemType Directory -Force .\test-vault\layout-runtime | Out-Null
+   Copy-Item .\tests\fixtures\e2e\article.md .\test-vault\layout-runtime\article.md -Force
    ```
 
-   Open `e2e-runtime/article.md` in the test vault, select the word
+   Open `layout-runtime/article.md` in the test vault, select the word
    `ubiquitous`, right-click and choose **AI 查词**. The right sidebar opens and
-   shows a loading state; then you should see the local service's explanation
-   with `openai-compatible · mock-model` and Save/Cancel. You can keep editing
-   the note while the request is pending.
+   shows a loading state; then you should see the five-item result and
+   Save/Cancel. You can keep editing the note while the request is pending.
 
 5. Click **Save**. The first save for a paragraph without a Block ID asks
    permission and previews the small marker. Choose **允许并继续** (on Obsidian
    1.15.1 that confirmation may be in the settings window). The article gets
-   one appended `^vocab-…` marker and the vocabulary file is created. Click Save
+   one appended `^vocab-…` marker and the new vocabulary file is created. Click Save
    again or repeat the query and Save: the plugin reports a duplicate and does
    not add a second entry. Click **Cancel** during loading or after a result to
    discard it. Close the panel to discard an in-flight result as well.
@@ -146,11 +148,29 @@ configurable. Folder/file changes apply to the next save. Invalid paths,
 absolute paths, `..`, non-Markdown filenames, invalid Model, or a non-empty
 Base URL that is not HTTPS/loopback HTTP are rejected before saving settings.
 
-Each readable entry contains the clickable English-word link, part of speech,
-Chinese meaning, contextual meaning, explanation, English example and
-translation, source context/heading/time, and hidden metadata. Markdown/HTML
-characters in generated values are escaped. A malformed plugin metadata marker
-stops the save without rewriting user content.
+Each new (`v2`) readable entry contains only these five ordered items:
+
+1. **English word** as the entry heading, itself an Obsidian internal link to
+   the exact source paragraph through its Block ID.
+2. **词性** — for example noun, verb, adjective.
+3. **中文含义** — concise Chinese meaning.
+4. **英文释义** — concise, natural English definition.
+5. **例句** — an English example, followed by the Chinese translation on the
+   next line.
+
+The new `v2` hidden metadata contains only the record ID, word, normalized word,
+source path, and source anchor (link/locator/Block ID/exactness). Context,
+heading, source name, query time, language, Provider and Model are not written
+into new records. Markdown/HTML characters in generated values are escaped. A
+malformed plugin metadata marker stops the save without rewriting user content.
+
+**Old `v1` records are kept readable and untouched.** The parser accepts both
+`wordharvest-record:v1` and `v2`; old records still count for duplicate checks,
+and new saves append `v2` entries after them without rewriting the old body.
+Old `v1` entries keep their previous visible layout (they are not silently
+migrated). A legacy duplicate returns the old record ID without modifying the
+file. This protects existing vocabulary data until a future explicit migration
+feature is requested.
 
 The API Key is never written to plugin `data.json` or Markdown. SecretStorage
 holds separate keys for `deepseek` and `openai-compatible`; replacing masks the

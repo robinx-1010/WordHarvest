@@ -2,6 +2,8 @@ import type { PreparedSourceLink } from "../../src/anchors/types";
 import type { SelectionSnapshot } from "../../src/selection";
 import { normalizeEnglishWord } from "../../src/selection/word";
 import type {
+  StoredVocabularyRecordV1,
+  StoredVocabularyRecordV2,
   VocabularySaveInput,
   WordExplanation,
 } from "../../src/vocabulary/types";
@@ -111,8 +113,7 @@ export function makeExplanation(
     english: "ubiquitous",
     partOfSpeech: "adjective",
     chineseMeaning: "无处不在的；普遍存在的",
-    contextualMeaning: "在本文中表示这项技术已经融入日常生活的方方面面。",
-    explanation: "用来形容某事物似乎到处都存在或非常普遍。",
+    englishMeaning: "Seeming to be everywhere at the same time.",
     example: "The technology has become ubiquitous in modern society.",
     exampleTranslation: "这项技术在现代社会已经变得无处不在。",
     ...overrides,
@@ -152,4 +153,50 @@ export function sequentialRecordIds(): () => string {
     value += 1;
     return `wordharvest-${value.toString(16).padStart(16, "0")}`;
   };
+}
+
+/** Builds the pre-v2 hidden record and visible body for compatibility tests. */
+export function makeLegacyV1Entry(
+  record: StoredVocabularyRecordV2,
+  oldVisibleNote = "旧版词条正文必须原样保留。",
+): string {
+  const legacyRecord: StoredVocabularyRecordV1 = {
+    schemaVersion: 1,
+    recordId: record.recordId,
+    word: record.word,
+    normalizedWord: record.normalizedWord,
+    sourcePath: record.sourcePath,
+    anchor: record.anchor,
+    sourceName: record.sourcePath.split("/").at(-1) ?? record.sourcePath,
+    sourceHeading: "Context",
+    sourceContext: {
+      paragraph: "The ubiquitous tool is useful.",
+      previousSentence: null,
+      currentSentence: "The ubiquitous tool is useful.",
+      nextSentence: null,
+    },
+    queriedAt: "2026-12-17T14:50:00.000Z",
+    language: "zh-CN",
+    provider: "mock",
+    model: "mock-word-model",
+  };
+  const token = Buffer.from(JSON.stringify(legacyRecord), "utf8").toString(
+    "base64",
+  );
+  return [
+    `<!-- wordharvest-record:v1:${token} -->`,
+    `#### 1. ${record.anchor.link}`,
+    "",
+    "- 词性（Part of Speech）：adjective",
+    "- 中文（Chinese Meaning）：旧版中文含义",
+    "- 语境含义（Contextual Meaning）：旧版语境含义",
+    "- 解释（Explanation）：旧版解释",
+    "- 例句（Example）：Old example sentence.",
+    "- 例句翻译（Chinese Translation）：旧版例句翻译",
+    `- 原文语境：${oldVisibleNote}`,
+    "- 原文标题：旧版标题",
+    `- 原文来源：${record.anchor.link}`,
+    "- 查询时间：2026-12-17T14:50:00.000Z",
+    "<!-- /wordharvest-record -->",
+  ].join("\n");
 }
