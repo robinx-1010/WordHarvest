@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockWordProvider } from "../src/ai/mock-provider";
+import { MockWordProvider } from "./helpers/mock-provider";
 import {
   buildChatCompletionsRequest,
   parseChatCompletionResponse,

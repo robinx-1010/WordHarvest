@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "mock:server": "node tests/mock-openai-server.mjs",
+    "release": "npm run verify && node scripts/package-release.mjs",
     "verify": "npm run typecheck && npm test && npm run build",
     "toolchain": "node --version && npm --version && tsc --version && esbuild --version && vitest --version"
   },

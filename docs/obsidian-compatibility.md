@@ -376,3 +376,20 @@ view to render; it was not minimized/restored for automation assertions.
 The runtime profile, dummy key, temporary settings and local mock service were
 cleaned afterward. Human visual review is still requested (see the acceptance
 record); automated DOM checks are not represented as a human aesthetic sign-off.
+
+## Phase 4 release-candidate install check
+
+On 2026-12-18 the final candidate ZIP (`wordharvest-0.1.0.zip`) was extracted
+into a fresh `test-runtime/release-install-vault` with only the five package
+files plus a smoke note and plugin enable list. A fresh isolated user-data
+profile opened it in Obsidian **1.15.1**. Obsidian discovered and loaded the
+`wordharvest` manifest and plugin. The removed `setMockProviderForTesting` hook
+was `undefined`, confirming the release bundle was the cleaned build.
+
+After temporary local settings selected the HTTP mock at 127.0.0.1:8788, a real
+editor-menu query used the production `RemoteWordProvider` and Obsidian
+`requestUrl`, returned a six-field result, and Save succeeded with one v2
+record and a Block ID link to `release-smoke.md`. The temporary profile and
+test dummy key were then removed and the mock service stopped. This check used
+simulated model data only; the real user-configured API call remains pending.
+Details and hashes are in [phase-4-acceptance.md](phase-4-acceptance.md).

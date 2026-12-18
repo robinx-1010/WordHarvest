@@ -3,13 +3,20 @@
 An Obsidian desktop plugin. **Phase 2 is complete**: select one English word
 while editing, right-click **AI 查词**, review a concise five-item explanation
 in the right sidebar, and explicitly Save it to a deduplicated Markdown
-vocabulary file.
+vocabulary file. The optional Phase 3 expansion is retained as a deferred plan
+in [docs/phase-3-plan.md](docs/phase-3-plan.md); it has not been implemented.
+Phase 4 testing and local release-candidate packaging are in progress.
 
-Phase 2 includes the Mock provider, DeepSeek and OpenAI-compatible request
-boundaries, the settings page with SecretStorage API keys, the right-sidebar
-query panel, and safe Markdown vocabulary storage. Editing/deleting existing
-records, regeneration, streaming and any Phase 3 features are not part of this
-milestone.
+Phase 2 includes test-only Mock data support under `tests/`, DeepSeek and
+OpenAI-compatible request boundaries, the settings page with SecretStorage API
+keys, the right-sidebar query panel, and safe Markdown vocabulary storage.
+Test Mock code is not bundled into the production `main.js`. Editing/deleting
+existing records, regeneration, streaming and any Phase 3 features are not part
+of this milestone.
+
+For installing the packaged build in a test Vault, see
+[INSTALL.md](INSTALL.md). The release candidate is local only and has not been
+uploaded to GitHub or submitted to the Obsidian community directory.
 
 ## What works
 
@@ -133,13 +140,18 @@ npm.cmd run typecheck
 npm.cmd test
 npm.cmd run build
 npm.cmd run verify
+npm.cmd run release
 npm.cmd run mock:server
 ```
 
 `npm.cmd run verify` runs type checking, the Vitest suite and the production
-build. The build writes installable `main.js`. Dependencies, generated output
-and isolated runtime state are ignored by Git. `tests/mock-openai-server.mjs` is
-the loopback-only fake service used for manual and end-to-end verification.
+build. `npm.cmd run release` runs the same verification, checks version and
+bundle boundaries, and writes the installable files, README, INSTALL guide,
+SHA-256 checksums and ZIP under ignored `release/`. The production bundle
+contains no test Mock provider or test hook; those remain under `tests/`.
+Dependencies, generated output and isolated runtime state are ignored by Git.
+`tests/mock-openai-server.mjs` is the loopback-only fake service used for
+manual and end-to-end verification.
 
 ## Storage and settings details
 
@@ -187,6 +199,10 @@ are categorized Chinese messages and do not include response bodies or keys.
   verified public APIs and the integration defect found and fixed in Step 7.
 - See [Phase 2 acceptance record](docs/phase-2-acceptance.md) for the checks,
   limitations and cleanup state.
+- See [Phase 4 acceptance record](docs/phase-4-acceptance.md) for release
+  checks, the pending user-configured real API verification and artifact hashes.
+- The retained but unstarted Phase 3 plan is
+  [Phase 3 implementation plan](docs/phase-3-plan.md).
 
 ## Test vault
 

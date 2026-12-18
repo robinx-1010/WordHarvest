@@ -1,10 +1,10 @@
-import type { WordExplanation } from "../vocabulary/types";
 import {
   aiFailure,
   type WordAnalysisResult,
   type WordLookupContext,
   type WordProvider,
-} from "./types";
+} from "../../src/ai/types";
+import type { WordExplanation } from "../../src/vocabulary/types";
 
 export interface MockWordProviderOptions {
   delayMs?: number;
@@ -16,8 +16,8 @@ function delay(milliseconds: number): Promise<void> {
 }
 
 /**
- * Deterministic local stand-in for the real model. Its output is explicitly
- * labelled as mock data so it can never be mistaken for a real AI answer.
+ * Deterministic local stand-in for automated tests. It lives under tests/ so
+ * it is never part of the production plugin bundle.
  */
 export class MockWordProvider implements WordProvider {
   readonly id = "mock";

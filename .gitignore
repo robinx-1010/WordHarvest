@@ -6,6 +6,7 @@ coverage/
 # Generated build output
 main.js
 *.map
+release/
 
 # Obsidian local plugin data
 data.json

@@ -1,5 +1,4 @@
 import { Notice, Plugin } from "obsidian";
-import { MockWordProvider } from "./ai/mock-provider";
 import { obsidianHttpTransport } from "./ai/obsidian-transport";
 import { RemoteWordProvider } from "./ai/remote";
 import { aiFailure, type WordProvider } from "./ai/types";
@@ -49,7 +48,6 @@ export default class WordHarvestPlugin extends Plugin {
   private sourceLinkService!: SourceLinkService;
   private vocabularyRepository!: VocabularyRepository;
   private queryController!: QueryController;
-  private queryProviderOverride: WordProvider | null = null;
 
   override async onload(): Promise<void> {
     this.settingsStore = new PluginSettingsStore({
@@ -114,7 +112,6 @@ export default class WordHarvestPlugin extends Plugin {
   }
 
   override onunload(): void {
-    this.queryProviderOverride = null;
     this.queryController?.reset();
     this.app.workspace.detachLeavesOfType(QUERY_VIEW_TYPE);
   }
@@ -161,17 +158,6 @@ export default class WordHarvestPlugin extends Plugin {
     this.apiKeyStore.clear(provider);
   }
 
-  /**
-   * Test-only override used by the isolated mock-data acceptance harness.
-   * It is not exposed in settings and never calls a real model.
-   */
-  setMockProviderForTesting(
-    options: { delayMs?: number } | null = {},
-  ): void {
-    this.queryProviderOverride =
-      options === null ? null : new MockWordProvider(options);
-  }
-
   getQueryState(): QueryViewState {
     return this.queryController.state;
   }
@@ -205,9 +191,6 @@ export default class WordHarvestPlugin extends Plugin {
   }
 
   private resolveWordProvider(): ProviderResolution {
-    if (this.queryProviderOverride) {
-      return { ok: true, value: this.queryProviderOverride };
-    }
     const settings = this.settingsStore.settings;
     const apiKey = this.apiKeyStore.get(settings.provider);
     if (!apiKey) {
