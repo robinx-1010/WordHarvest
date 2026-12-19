@@ -31,3 +31,10 @@ test-runtime/
 .env.*
 *.log
 .DS_Store
+# Local testing files
+test-vault/
+
+# Internal documentation
+docs/
+# Local testing and documentation
+tests/
