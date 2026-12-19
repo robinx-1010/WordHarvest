@@ -76,7 +76,6 @@ WordHarvest only adds block IDs for navigation. It does not rewrite or replace y
 
 ## Privacy
 
-- API Keys are stored using Obsidian SecretStorage.
 - When you request a lookup, the selected word and relevant surrounding context are sent to your configured AI provider.
 - WordHarvest does not include telemetry or automatically upload your notes.
 - Only use trusted AI providers with content you are comfortable sharing.
