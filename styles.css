@@ -139,3 +139,116 @@
   color: var(--text-success);
   border-color: rgba(var(--color-green-rgb), 0.35);
 }
+
+/* 短语与句子条目的标题可能较长，保证换行与可读性 */
+.wordharvest-entry-title,
+.wordharvest-query-word {
+  line-height: var(--line-height-normal);
+  overflow-wrap: anywhere;
+}
+
+/* 多条记录对应同一段落时的选择弹窗 */
+.wordharvest-entry-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-3);
+}
+
+.wordharvest-entry-picker-item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--size-4-2);
+  width: 100%;
+  height: auto;
+  padding: var(--size-4-2) var(--size-4-3);
+  text-align: start;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.wordharvest-entry-picker-kind {
+  flex: 0 0 auto;
+  padding: 0 var(--size-2-2);
+  border-radius: var(--radius-s);
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.wordharvest-entry-picker-text {
+  flex: 1 1 auto;
+  line-height: var(--line-height-normal);
+  overflow-wrap: anywhere;
+}
+
+/* 结果可在保存前直接编辑 */
+.wordharvest-edit-hint {
+  margin: 0 0 var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  line-height: var(--line-height-tight);
+}
+
+.wordharvest-edit {
+  width: 100%;
+  min-height: 2.2em;
+  margin-top: var(--size-2-1);
+  padding: var(--size-2-2) var(--size-2-3);
+  resize: none;
+  overflow: hidden;
+  color: var(--text-normal);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  font-family: inherit;
+  font-size: var(--font-ui-small);
+  line-height: var(--line-height-normal);
+}
+
+.wordharvest-edit:focus {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 1px var(--interactive-accent);
+}
+
+.wordharvest-edit.wordharvest-example-translation {
+  color: var(--text-muted);
+}
+
+/* Jump flash: the saved word stays marked where you land, until you click elsewhere. */
+.wordharvest-flash {
+  background-color: rgba(167, 139, 250, 0.38);
+  border-radius: 3px;
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.16);
+}
+
+/* WordHarvest marks a single word, never a block. Obsidian's own whole-block flash is
+   switched off inside Markdown views so a jump never paints a paragraph. */
+.markdown-source-view .is-flashing,
+.markdown-source-view .cm-line.is-flashing,
+.markdown-reading-view .is-flashing,
+.markdown-preview-view .is-flashing,
+.markdown-preview-view .markdown-embed .is-flashing {
+  background-color: transparent !important;
+  background-image: none !important;
+  animation: none !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+
+/* 设置页标题：比小节标题更大、更重 */
+.wordharvest-settings-title {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  padding: 0;
+}
+
+/* 小节标题回到顶格，与标题左对齐 */
+.wordharvest-settings-title ~ h3 {
+  padding-inline-start: 0;
+  margin-inline-start: 0;
+  margin-top: 12px;
+  font-size: 16px;
+}

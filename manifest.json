@@ -1,9 +1,9 @@
 {
   "id": "wordharvest",
   "name": "WordHarvest",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "minAppVersion": "1.11.4",
-  "description": "Collect English words from your notes with AI explanations and safe Markdown vocabulary storage.",
-  "author": "WordHarvest Contributors",
+  "description": "WordHarvest helps you look up unfamiliar English words, phrases, and sentences directly in Obsidian and collect them in a single vocabulary file for later review.",
+  "author": "Robinx-1010",
   "isDesktopOnly": true
 }

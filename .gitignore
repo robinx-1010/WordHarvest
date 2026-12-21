@@ -4,7 +4,6 @@ node_modules/
 coverage/
 
 # Generated build output
-main.js
 *.map
 release/
 
